@@ -10,7 +10,7 @@ Darmowy, publiczny dashboard rynkowy po polsku (makro, ceny, wyniki, insiderzy, 
 
 1. Wgraj repozytorium na GitHuba (gałąź `main`).
 2. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
-3. **Actions → „Aktualizacja danych i publikacja” → Run workflow.** Po ok. 3–5 minutach strona będzie pod adresem `https://<twoj-login>.github.io/<nazwa-repo>/`.
+3. **Actions → „Aktualizacja danych i publikacja” → Run workflow.** Po ok. 3–5 minutach strona będzie pod adresem `https://monitor-rynkowy.github.io/`.
 
 Jeśli w kroku 3 pojawi się błąd uprawnień przy zapisie `data.json`: **Settings → Actions → General → Workflow permissions → Read and write permissions → Save**.
 
