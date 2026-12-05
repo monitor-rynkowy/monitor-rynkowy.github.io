@@ -1,0 +1,81 @@
+name: Aktualizacja danych i publikacja
+
+on:
+  schedule:
+    # Sesja USA (pon–pt): co godzinę 13:15–21:15 UTC (obejmuje czas letni i zimowy)
+    - cron: "15 13-21 * * 1-5"
+    # Poza sesją: co 6 godzin (także w weekendy)
+    - cron: "45 */6 * * *"
+  push:
+    branches: [main]
+    paths-ignore: ["data/data.json", "README.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pobierz dane
+        env:
+          SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT }}
+        run: python scripts/fetch_data.py
+      - name: Zapisz data.json w repozytorium
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/data.json
+          if git diff --cached --quiet; then echo "Bez zmian"; exit 0; fi
+          git commit -m "Aktualizacja danych $(date -u +'%Y-%m-%d %H:%M') UTC"
+          git pull --rebase -X theirs origin main || true
+          git push
+
+  deploy:
+    needs: fetch
+    if: always()
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Przygotuj stronę
+        run: |
+          mkdir -p _site/data
+          cp index.html og.png _site/
+          cp data/data.json _site/data/
+          # Discord wymaga pełnego adresu obrazka podglądu
+          sed -i "s#content=\"og.png\"#content=\"${{ steps.pages.outputs.base_url }}/og.png\"#" _site/index.html
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  keepalive:
+    # GitHub wyłącza harmonogram po 60 dniach bez aktywności – ponowne włączenie przy każdym przebiegu
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/update.yml/enable" || true

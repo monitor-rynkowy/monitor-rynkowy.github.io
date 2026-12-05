@@ -1,0 +1,102 @@
+# Zapasowa lista spółek Nasdaq 100 (używana tylko, gdy Wikipedia nie odpowiada). Aktualizować po corocznym rebalansingu w grudniu.
+AAPL Apple
+MSFT Microsoft
+NVDA NVIDIA
+AMZN Amazon
+GOOGL Alphabet A
+GOOG Alphabet C
+META Meta Platforms
+AVGO Broadcom
+TSLA Tesla
+COST Costco
+NFLX Netflix
+PLTR Palantir
+AMD AMD
+ASML ASML
+CSCO Cisco
+TMUS T-Mobile US
+AZN AstraZeneca
+LIN Linde
+PEP PepsiCo
+INTU Intuit
+ISRG Intuitive Surgical
+TXN Texas Instruments
+QCOM Qualcomm
+BKNG Booking Holdings
+AMGN Amgen
+ADBE Adobe
+AMAT Applied Materials
+SHOP Shopify
+PDD PDD Holdings
+GILD Gilead Sciences
+HON Honeywell
+MU Micron
+LRCX Lam Research
+ADP ADP
+PANW Palo Alto Networks
+KLAC KLA
+CMCSA Comcast
+APP AppLovin
+MELI MercadoLibre
+ADI Analog Devices
+VRTX Vertex Pharmaceuticals
+CRWD CrowdStrike
+SBUX Starbucks
+CEG Constellation Energy
+INTC Intel
+DASH DoorDash
+MSTR Strategy
+CDNS Cadence Design
+SNPS Synopsys
+ORLY O'Reilly Automotive
+MDLZ Mondelez
+CTAS Cintas
+FTNT Fortinet
+MAR Marriott
+ABNB Airbnb
+PYPL PayPal
+ADSK Autodesk
+REGN Regeneron
+MRVL Marvell
+WDAY Workday
+CSX CSX
+AEP American Electric Power
+PCAR PACCAR
+ROP Roper Technologies
+NXPI NXP Semiconductors
+CHTR Charter Communications
+AXON Axon Enterprise
+MNST Monster Beverage
+FAST Fastenal
+PAYX Paychex
+KDP Keurig Dr Pepper
+TTWO Take-Two Interactive
+ROST Ross Stores
+EXC Exelon
+DDOG Datadog
+XEL Xcel Energy
+IDXX IDEXX Laboratories
+ZS Zscaler
+CCEP Coca-Cola Europacific
+EA Electronic Arts
+VRSK Verisk
+CPRT Copart
+BKR Baker Hughes
+TEAM Atlassian
+FANG Diamondback Energy
+CTSH Cognizant
+ODFL Old Dominion Freight
+KHC Kraft Heinz
+GEHC GE HealthCare
+LULU Lululemon
+CSGP CoStar Group
+DXCM DexCom
+TTD The Trade Desk
+ANSS Ansys
+WBD Warner Bros. Discovery
+ON ON Semiconductor
+BIIB Biogen
+CDW CDW
+GFS GlobalFoundries
+ARM Arm Holdings
+MCHP Microchip Technology
