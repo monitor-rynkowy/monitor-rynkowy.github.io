@@ -144,7 +144,31 @@ footer p{margin:0 0 8px}
 .sectionhead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .mt{margin-top:14px}.mt2{margin-top:26px}
 .small{font-size:12.5px;color:var(--muted)}
+.ico{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--card2);color:var(--accent);margin-right:10px;vertical-align:middle;flex:none}
+.ico svg{width:16px;height:16px}
+h3 .ico{width:26px;height:26px;margin-right:8px}h3 .ico svg{width:14px;height:14px}
+.kicker .ico{width:22px;height:22px;background:transparent;color:var(--coral);margin-right:4px}
+@keyframes flashUp{0%{background:var(--up-soft)}100%{background:transparent}}
+@keyframes flashDown{0%{background:var(--down-soft)}100%{background:transparent}}
+.flash-up{animation:flashUp 1.6s ease}.flash-down{animation:flashDown 1.6s ease}
+.rng{display:inline-flex;background:var(--card2);border-radius:99px;padding:3px;gap:2px}
+.rng button{background:transparent;border:0;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:99px;cursor:pointer}
+.rng button.on{background:var(--card);color:var(--text);box-shadow:inset 0 0 0 1px var(--coral)}
+.bc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:3}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.calc label{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.03em;display:block}
+.calc input,.calc select{width:100%;margin-top:6px;background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;font-weight:700}
+.calc input:focus,.calc select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.btn.cta{background:var(--coral);border-color:var(--coral);color:#fff;font-weight:700}
+.daycard{max-width:560px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){.flash-up,.flash-down,section.pane.on{animation:none}}
 @media (max-width:640px){
+  header.top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));margin:0}
+  nav.tabs a{padding:8px 13px;font-size:13px}
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .hrow .btn .lbl{display:none}
   .wrap{padding:0 12px}
   body{font-size:14.5px}
   .big{font-size:26px}
@@ -166,7 +190,8 @@ footer p{margin:0 0 8px}
       <div><h1>Gustavo Academy</h1><div class="brand-sub">Monitor rynkowy / NQGC Nasdaq News</div></div>
       <div class="sp"></div>
       <div class="hsub" id="gen">Ładowanie danych…</div>
-      <button class="btn" id="theme" type="button" aria-label="Przełącz motyw jasny/ciemny">◐ <span class="hide-m">Motyw</span></button>
+      <a class="btn" href="#karta" aria-label="Karta dnia do udostępnienia"><span aria-hidden="true" style="display:inline-grid;width:16px;height:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span> <span class="lbl">Karta dnia</span></a>
+      <button class="btn" id="theme" type="button" aria-label="Przełącz motyw jasny/ciemny">◐ <span class="lbl">Motyw</span></button>
     </div>
     <div class="macro" id="macro" aria-label="Pasek makro"></div>
     <nav class="tabs" id="tabs">
@@ -179,28 +204,31 @@ footer p{margin:0 0 8px}
       <a href="#newsy" data-t="newsy">Newsy</a>
       <a href="#kalendarz" data-t="kalendarz">Kalendarz</a>
       <a href="#sentyment" data-t="sentyment">Sentyment</a>
+      <a href="#etf" data-t="etf">ETF</a>
+      <a href="#kalkulator" data-t="kalkulator">Kalkulator</a>
     </nav>
   </div>
 </header>
 
 <main class="wrap">
   <section class="pane" id="przeglad">
-    <div class="kicker">01 / Przegląd</div><h2>Przegląd dnia</h2>
+    <div class="kicker"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 7-8"/><path d="M14 7h5v5"/></svg></span>01 / Przegląd</div><h2>Przegląd dnia</h2>
     <p class="lead">Najważniejsze liczby i automatyczne podsumowanie. Bez rekomendacji – tylko stan rynku.</p>
+    <div class="card pad-l" style="margin-bottom:14px"><div class="bc-head"><div><div class="filters" id="bcSym" style="margin:0 0 6px"></div><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><div class="big num" id="bcPrice">–</div><span class="chip" id="bcChg"></span><span class="small" id="bcLab"></span></div></div><div class="rng" id="bcRng"></div></div><div style="position:relative;margin-top:10px" id="bcWrap"><div id="bc"></div><div class="tip" id="bcTip"></div></div><div id="bcSrc"></div></div>
     <div class="grid g5" id="tiles"></div>
     <div class="grid g2 mt">
       <div class="card pad-l tint"><h3>Kluczowe wnioski – co dziś ważne</h3><ul class="notes" id="notes"></ul><div class="src">Zdania generowane prostymi regułami ze skryptu (progi zmian, poziomy wskaźników, najbliższe wydarzenia).</div></div>
-      <div class="card pad-l"><h3>Najbliższe wydarzenia</h3><ul class="tl" id="nextEvents"></ul></div>
+      <div class="card pad-l"><h3><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>Najbliższe wydarzenia</h3><ul class="tl" id="nextEvents"></ul></div>
     </div>
     <div class="grid g2 mt">
-      <div class="card pad-l"><h3>Rynki świata</h3><div id="ovWorld"></div></div>
-      <div class="card pad-l"><h3>Sesje (czas polski)</h3><div id="sessions"></div></div>
+      <div class="card pad-l"><h3><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></span>Rynki świata</h3><div id="ovWorld"></div></div>
+      <div class="card pad-l"><h3><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Sesje (czas polski)</h3><div id="sessions"></div></div>
     </div>
     <div class="callout mt"><div class="ck">Teza</div>To monitor rynku, nie sygnał. Najpierw obserwacja i dane, potem własne wnioski.<div class="flow" style="margin-top:10px"><span>Obserwacja</span><i>→</i><span>Zbieranie danych</span><i>→</i><span>Analiza</span><i>→</i><span>Wnioski</span></div></div>
   </section>
 
   <section class="pane" id="ceny">
-    <div class="kicker">02 / Ceny</div><h2>Ceny rynkowe</h2>
+    <div class="kicker"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span>02 / Ceny</div><h2>Ceny rynkowe</h2>
     <p class="lead">Lista obserwowanych instrumentów. Wykres: zamknięcia tygodniowe z 12 miesięcy. RSI(14) liczony na świecach tygodniowych.</p>
     <div class="grid g3" id="instr"></div>
     <div class="grid g2 mt"><div class="card" id="gsr"></div></div>
@@ -211,62 +239,62 @@ footer p{margin:0 0 8px}
   </section>
 
   <section class="pane" id="rynki">
-    <div class="kicker">03 / Rynki</div><h2>Rynki świata, kontrakty i Polska</h2>
+    <div class="kicker"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></span>03 / Rynki</div><h2>Rynki świata, kontrakty i Polska</h2>
     <p class="lead">Indeksy, kontrakty terminowe na indeksy USA, dolar i surowce oraz rynek polski.</p>
     <div class="grid g2">
-      <div class="card pad-l"><h3>Indeksy</h3><div id="world"></div></div>
-      <div class="card pad-l"><h3>Kontrakty terminowe (NQ, ES…)</h3><div id="futures"></div></div>
+      <div class="card pad-l"><h3><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 7-8"/><path d="M14 7h5v5"/></svg></span>Indeksy</h3><div id="world"></div></div>
+      <div class="card pad-l"><h3><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 13h6l-1 8 8-10h-6z"/></svg></span>Kontrakty terminowe (NQ, ES…)</h3><div id="futures"></div></div>
     </div>
     <div class="mt2"><h3 style="font-size:18px">Polska</h3><div class="grid g5" id="poland"></div></div>
-    <div class="card pad-l mt2"><h3>Dolar i surowce</h3><div id="commod"></div></div>
+    <div class="card pad-l mt2"><h3><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 9.5c0-1.4 1.3-2.2 3-2.2s3 .8 3 2.2-1.3 1.9-3 2.3-3 .9-3 2.3 1.3 2.2 3 2.2 3-.8 3-2.2M12 5.5v13"/></svg></span>Dolar i surowce</h3><div id="commod"></div></div>
   </section>
 
   <section class="pane" id="makro">
-    <div class="kicker">04 / Makro i wycena</div><h2>Krzywa rentowności, wycena i sezonowość</h2>
+    <div class="kicker"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg></span>04 / Makro i wycena</div><h2>Krzywa rentowności, wycena i sezonowość</h2>
     <p class="lead">Obligacje USA, wycena S&amp;P 500, obsunięcia od szczytów i historyczna sezonowość.</p>
     <div class="grid g2">
       <div class="card pad-l" id="curve"></div>
       <div class="card pad-l" id="spread"></div>
     </div>
     <div class="grid g5 mt" id="valuation"></div>
-    <div class="card pad-l mt"><h3>Obsunięcie od szczytu historycznego</h3><div id="dd"></div></div>
-    <div class="card pad-l mt"><h3>Sezonowość – średni zwrot w miesiącu</h3><div class="filters" id="seasF"></div><div id="season"></div></div>
+    <div class="card pad-l mt"><h3><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 7-8"/><path d="M14 7h5v5"/></svg></span>Obsunięcie od szczytu historycznego</h3><div id="dd"></div></div>
+    <div class="card pad-l mt"><h3><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>Sezonowość – średni zwrot w miesiącu</h3><div class="filters" id="seasF"></div><div id="season"></div></div>
   </section>
 
   <section class="pane" id="wyniki">
-    <div class="kicker">05 / Wyniki</div><h2>Wyniki kwartalne</h2>
+    <div class="kicker"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/></svg></span>05 / Wyniki</div><h2>Wyniki kwartalne</h2>
     <p class="lead">Ostatni raport, porównanie z konsensusem EPS i data kolejnej publikacji.</p>
     <div class="grid g2" id="earn"></div>
-    <div class="mt2"><div class="kicker">05 / CAPEX</div><h2>CAPEX Big Tech 2026</h2><p class="lead" id="capexLead"></p>
+    <div class="mt2"><div class="kicker"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>05 / CAPEX</div><h2>CAPEX Big Tech 2026</h2><p class="lead" id="capexLead"></p>
     <div class="card pad-l" id="capex"></div></div>
   </section>
 
   <section class="pane" id="insiderzy">
-    <div class="kicker">06 / Insiderzy</div><h2>Transakcje insiderów</h2>
+    <div class="kicker"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.8c1.8.8 3 2.5 3.5 5.2"/></svg></span>06 / Insiderzy</div><h2>Transakcje insiderów</h2>
     <p class="lead">Formularze SEC Form 4 z ostatnich 90 dni. Pokazano transakcje rynkowe (kupno/sprzedaż); pozostałe typy po przełączeniu filtra.</p>
     <div class="filters" id="insF"></div>
     <div id="ins"></div>
   </section>
 
   <section class="pane" id="newsy">
-    <div class="kicker">07 / Newsy</div><h2>Newsy</h2>
+    <div class="kicker"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13v14H6a2 2 0 01-2-2z"/><path d="M17 9h3v8a2 2 0 01-2 2"/><path d="M7 9h7M7 13h7M7 16h4"/></svg></span>07 / Newsy</div><h2>Newsy</h2>
     <p class="lead">Nagłówki z kanałów RSS. Tłumaczenie maszynowe na polski; gdy niedostępne, pokazujemy oryginał (EN).</p>
     <div class="grid g2">
-      <div class="card pad-l"><h3>Rynki i gospodarka</h3><ul class="news" id="newsM"></ul></div>
-      <div class="card pad-l"><h3>Krypto</h3><ul class="news" id="newsC"></ul></div>
+      <div class="card pad-l"><h3><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13v14H6a2 2 0 01-2-2z"/><path d="M17 9h3v8a2 2 0 01-2 2"/><path d="M7 9h7M7 13h7M7 16h4"/></svg></span>Rynki i gospodarka</h3><ul class="news" id="newsM"></ul></div>
+      <div class="card pad-l"><h3><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 9.5c0-1.4 1.3-2.2 3-2.2s3 .8 3 2.2-1.3 1.9-3 2.3-3 .9-3 2.3 1.3 2.2 3 2.2 3-.8 3-2.2M12 5.5v13"/></svg></span>Krypto</h3><ul class="news" id="newsC"></ul></div>
     </div>
   </section>
 
   <section class="pane" id="kalendarz">
-    <div class="kicker">08 / Kalendarz</div><h2>Kalendarz wydarzeń</h2>
+    <div class="kicker"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>08 / Kalendarz</div><h2>Kalendarz wydarzeń</h2>
     <p class="lead">Dane makro USA na najbliższe dni oraz oś czasu: wyniki spółek, decyzje FOMC i ważne publikacje – do końca lutego 2027.</p>
-    <div class="card pad-l" style="margin-bottom:14px"><h3>Dane makro USA – ten i przyszły tydzień</h3><div id="macroWeek"></div></div>
+    <div class="card pad-l" style="margin-bottom:14px"><h3><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg></span>Dane makro USA – ten i przyszły tydzień</h3><div id="macroWeek"></div></div>
     <div class="filters" id="calF"></div>
     <div class="card pad-l"><ul class="tl" id="cal"></ul><div class="src" id="calSrc"></div></div>
   </section>
 
   <section class="pane" id="sentyment">
-    <div class="kicker">09 / Sentyment</div><h2>Sentyment i Bitcoin on-chain</h2>
+    <div class="kicker"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17a8 8 0 1116 0"/><path d="M12 17l4-6"/></svg></span>09 / Sentyment</div><h2>Sentyment i Bitcoin on-chain</h2>
     <p class="lead">Wskaźniki strachu i chciwości, dane sieci Bitcoin oraz historyczne zwroty w zależności od poziomu strachu.</p>
     <div class="grid g2">
       <div class="card pad-l" id="fgS"></div>
@@ -278,20 +306,62 @@ footer p{margin:0 0 8px}
     </div>
     <div class="mt2"><h3 style="font-size:18px">Bitcoin on-chain</h3></div>
     <div class="grid g5" id="onchain"></div>
-    <div class="card pad-l mt"><h3>Krypto – top 10 (bez stablecoinów)</h3><div id="cryptoTop"></div></div>
-    <div class="mt2"><div class="kicker">09 / Strach a zwroty</div><h2>Strach a późniejsze zwroty</h2>
+    <div class="card pad-l mt"><h3><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 9.5c0-1.4 1.3-2.2 3-2.2s3 .8 3 2.2-1.3 1.9-3 2.3-3 .9-3 2.3 1.3 2.2 3 2.2 3-.8 3-2.2M12 5.5v13"/></svg></span>Krypto – top 10 (bez stablecoinów)</h3><div id="cryptoTop"></div></div>
+    <div class="mt2"><div class="kicker"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17a8 8 0 1116 0"/><path d="M12 17l4-6"/></svg></span>09 / Strach a zwroty</div><h2>Strach a późniejsze zwroty</h2>
       <div class="callout" style="margin:10px 0 16px"><div class="ck">Uwaga</div>Historia – nie prognoza. Średni i medianowy zwrot po 1/3/6/12 miesiącach od dnia, w którym wskaźnik strachu był w danym przedziale.</div></div>
     <div class="grid g2">
       <div class="card pad-l" id="spxVix"></div>
       <div class="card pad-l" id="btcFng"></div>
     </div>
   </section>
+  <section class="pane" id="etf">
+    <div class="kicker"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>10 / ETF</div><h2>ETF-y dla długoterminowych</h2>
+    <p class="lead">Popularne fundusze indeksowe – amerykańskie i europejskie (UCITS, dostępne u polskich brokerów). Zwroty cenowe, bez dywidend dla wersji dystrybuujących; CAGR = średnioroczna stopa zwrotu.</p>
+    <div class="card pad-l"><div id="etfs"></div></div>
+    <div class="callout mt"><div class="ck">Pamiętaj</div>Przeszłe wyniki nie gwarantują przyszłych. Sprawdź koszty (TER), walutę funduszu i podatek (w Polsce 19% od zysku) w dokumentach KID u swojego brokera.</div>
+  </section>
+
+  <section class="pane" id="kalkulator">
+    <div class="kicker"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12v5M8 16h2M12 16h2"/></svg></span>11 / Kalkulator</div><h2>Kalkulator DCA i procentu składanego</h2>
+    <p class="lead">Wszystko liczy się w Twojej przeglądarce – nic nie jest zapisywane ani wysyłane.</p>
+    <div class="card pad-l">
+      <h3>Procent składany</h3>
+      <div class="calc">
+        <div><label for="cStart">Kwota startowa (zł)</label><input id="cStart" type="number" inputmode="decimal" min="0" value="10000"></div>
+        <div><label for="cMonthly">Wpłata miesięczna (zł)</label><input id="cMonthly" type="number" inputmode="decimal" min="0" value="500"></div>
+        <div><label for="cYears">Lata</label><input id="cYears" type="number" inputmode="numeric" min="1" max="60" value="20"></div>
+        <div><label for="cRate">Roczna stopa zwrotu (%)</label><input id="cRate" type="number" inputmode="decimal" step="0.1" value="7"></div>
+        <div><label for="cTax">Podatek Belki od zysku</label><select id="cTax"><option value="19">uwzględnij 19%</option><option value="0">pomiń (np. IKE)</option></select></div>
+      </div>
+      <div class="small mt" id="cPreset"></div>
+      <div class="grid g5 mt" id="cOut"></div>
+      <div id="cChart" class="mt"></div>
+    </div>
+    <div class="card pad-l mt">
+      <h3>DCA na historii S&amp;P 500</h3>
+      <p class="small" style="margin-top:-4px">Co by było, gdyby co miesiąc kupować za tę samą kwotę od wybranego roku. Prawdziwe miesięczne zamknięcia indeksu (bez dywidend, w USD, bez kosztów i podatków).</p>
+      <div class="calc">
+        <div><label for="dAmt">Miesięcznie (USD)</label><input id="dAmt" type="number" inputmode="decimal" min="1" value="200"></div>
+        <div><label for="dFrom">Od roku</label><select id="dFrom"></select></div>
+      </div>
+      <div class="grid g5 mt" id="dOut"></div>
+      <div id="dChart" class="mt"></div>
+      <div id="dSrc"></div>
+    </div>
+  </section>
+
+  <section class="pane" id="karta">
+    <div class="kicker"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>Karta dnia</div><h2>Karta do udostępnienia</h2>
+    <p class="lead">Gotowy obrazek z podsumowaniem dnia – zrób zrzut ekranu albo pobierz PNG i wrzuć na Discord.</p>
+    <div class="daycard" id="dayCard"></div>
+    <div style="text-align:center" class="mt"><button class="btn cta" id="dlCard" type="button">Pobierz PNG</button></div>
+  </section>
 </main>
 
 <footer>
   <div class="wrap">
     <p><b style="color:var(--coral)">Dane informacyjne, nie porada inwestycyjna.</b> Ceny mogą być opóźnione. Strona nie zbiera żadnych danych, nie używa cookies ani trackerów.</p>
-    <p id="srcList">Źródła: …</p>
+    <details><summary style="cursor:pointer;font-weight:700;color:var(--muted);margin-bottom:6px">Źródła danych</summary><p id="srcList">Źródła: …</p></details>
     <div class="fbrand"><span>By Gustavo / Monitor rynkowy</span><span>Information. Adaptation. Execution.</span></div>
   </div>
 </footer>
@@ -673,6 +743,150 @@ function renderMacroWeek(){
     return'<tr style="'+(past?"opacity:.5":"")+'"><td style="white-space:nowrap">'+t.toLocaleDateString("pl-PL",{timeZone:TZ,weekday:"short",day:"numeric",month:"short"})+'<div class="small">'+hm(e.when)+'</div></td><td><span class="dot" style="background:'+(e.impact==="High"?"var(--coral)":"var(--accent)")+'"></span><b>'+esc(e.title_pl||e.title_en)+'</b>'+(e.title_pl?'<div class="small">'+esc(e.title_en)+'</div>':"")+'</td><td class="r">'+esc(e.forecast||"–")+'</td><td class="r mut">'+esc(e.previous||"–")+'</td></tr>'}).join("")+'</tbody></table></div><div class="small mt"><span class="dot" style="background:var(--coral)"></span>wysoki wpływ <span class="dot" style="background:var(--accent);margin-left:10px"></span>średni wpływ</div>'+src("ff_calendar","prognozy = konsensus rynkowy");
 }
 
+/* ---------- 3. duży wykres ---------- */
+var bcSym="^GSPC",bcRange="6M",BCR={"1M":31,"6M":183,"1R":366,"5L":1830};
+function renderBigChart(){
+  var B=D.big_charts;
+  if(!B){$("bc").innerHTML='<div class="empty">brak danych</div>';$("bcSrc").innerHTML=src("yahoo_bigcharts");return}
+  if(!B[bcSym])bcSym=Object.keys(B)[0];
+  $("bcSym").innerHTML=Object.keys(B).map(function(k){return'<button type="button" data-bcs="'+esc(k)+'" class="'+(k===bcSym?"on":"")+'">'+esc(B[k].name)+'</button>'}).join("");
+  $("bcRng").innerHTML=Object.keys(BCR).map(function(k){return'<button type="button" data-bcr="'+k+'" class="'+(k===bcRange?"on":"")+'">'+k+'</button>'}).join("");
+  var S=B[bcSym],src0=bcRange==="5L"?S.w:S.d,last=new Date(src0[src0.length-1][0]+"T12:00:00Z"),from=new Date(last.getTime()-BCR[bcRange]*864e5);
+  var pts=src0.filter(function(p){return new Date(p[0]+"T12:00:00Z")>=from});
+  if(pts.length<2){$("bc").innerHTML='<div class="empty">brak danych</div>';return}
+  var a=pts[0][1],b=pts[pts.length-1][1],ch=(b/a-1)*100;
+  $("bcPrice").textContent=nf(b,2);$("bcChg").className="chip "+cls(ch);$("bcChg").textContent=sign(ch);
+  $("bcLab").textContent="zmiana w okresie "+bcRange+" · zamknięcie "+dshort(pts[pts.length-1][0]);
+  var W=900,H=300,L=56,R=12,T=12,Bm=26,n=pts.length,v=pts.map(function(p){return p[1]}),mn=Math.min.apply(0,v),mx=Math.max.apply(0,v),pad=(mx-mn)*0.06||1;mn-=pad;mx+=pad;
+  var x=function(i){return L+i*(W-L-R)/(n-1)},y=function(q){return T+(H-T-Bm)*(1-(q-mn)/(mx-mn))};
+  var col=ch>=0?"var(--up)":"var(--down)",o='<svg class="chart" viewBox="0 0 '+W+' '+H+'" id="bcSvg" style="touch-action:pan-y">';
+  for(var g=0;g<=4;g++){var q=mn+(mx-mn)*g/4;o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(q)+'" y2="'+y(q)+'" stroke="var(--line)"/><text x="'+(L-8)+'" y="'+(y(q)+4)+'" text-anchor="end" style="font-size:12px">'+nf(q,0)+'</text>'}
+  [0,Math.floor(n/3),Math.floor(2*n/3),n-1].forEach(function(i,k){o+='<text x="'+x(i)+'" y="'+(H-6)+'" text-anchor="'+(k===0?"start":k===3?"end":"middle")+'" style="font-size:12px">'+dshort(pts[i][0])+'</text>'});
+  var d="M"+pts.map(function(p,i){return x(i).toFixed(1)+","+y(p[1]).toFixed(1)}).join("L");
+  o+='<defs><linearGradient id="bcg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="'+col+'" stop-opacity=".25"/><stop offset="1" stop-color="'+col+'" stop-opacity="0"/></linearGradient></defs>';
+  o+='<path d="'+d+'L'+x(n-1)+','+(H-Bm)+'L'+L+','+(H-Bm)+'Z" fill="url(#bcg)"/><path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linejoin="round"/>';
+  o+='<line id="bcX" x1="0" x2="0" y1="'+T+'" y2="'+(H-Bm)+'" stroke="var(--muted)" stroke-dasharray="3 3" style="display:none"/><circle id="bcDot" r="4.5" fill="'+col+'" stroke="var(--bg)" stroke-width="2" style="display:none"/></svg>';
+  $("bc").innerHTML=o;$("bcSrc").innerHTML=src("yahoo_bigcharts",bcRange==="5L"?"zamknięcia tygodniowe":"zamknięcia dzienne");
+  var svg=$("bcSvg"),tip=$("bcTip");
+  function mv(e){var r=svg.getBoundingClientRect(),cx=((e.touches?e.touches[0].clientX:e.clientX)-r.left)*W/r.width,i=Math.max(0,Math.min(n-1,Math.round((cx-L)/(W-L-R)*(n-1))));
+    var px=x(i),py=y(pts[i][1]);$("bcX").setAttribute("x1",px);$("bcX").setAttribute("x2",px);$("bcX").style.display="";var dt=$("bcDot");dt.setAttribute("cx",px);dt.setAttribute("cy",py);dt.style.display="";
+    tip.style.display="block";tip.style.left=(px*r.width/W)+"px";tip.style.top=(py*r.height/H)+"px";tip.innerHTML='<b>'+nf(pts[i][1],2)+'</b> <span class="'+cls(pts[i][1]-a)+'">'+sign((pts[i][1]/a-1)*100)+'</span><div class="small">'+dshort(pts[i][0])+'</div>'}
+  function out(){tip.style.display="none";$("bcX").style.display="none";$("bcDot").style.display="none"}
+  svg.addEventListener("mousemove",mv);svg.addEventListener("touchmove",mv,{passive:true});svg.addEventListener("mouseleave",out);svg.addEventListener("touchend",out);
+}
+/* ---------- 7. ETF ---------- */
+function renderEtfs(){
+  var E=D.etfs;
+  if(!E){$("etfs").innerHTML='<div class="empty">brak danych</div>'+src("yahoo_etfs");return}
+  $("etfs").innerHTML='<div class="tscroll"><table><thead><tr><th>Fundusz</th><th class="r">Kurs</th><th class="r">Dzień</th><th class="r hide-m">Od pocz. roku</th><th class="r">1 rok</th><th class="r hide-m">CAGR 3 lata</th><th class="r hide-m">CAGR 5 lat</th><th class="r hide-m">Od szczytu 52 tyg.</th><th class="hide-m" style="width:110px">12 mies.</th></tr></thead><tbody>'+E.map(function(x){
+    if(x.price==null)return'<tr><td><b>'+esc(x.name)+'</b><div class="small">'+esc(x.symbol)+'</div></td><td colspan="8" class="r mut">brak danych</td></tr>';
+    return'<tr><td><b>'+esc(x.symbol.split(".")[0])+'</b><div class="small">'+esc(x.name)+'</div></td><td class="r"><b>'+auto(x.price)+'</b> <span class="small">'+esc(x.currency==="GBp"?"GBX":x.currency||"")+'</span></td><td class="r '+cls(x.change_pct)+'">'+sign(x.change_pct)+'</td><td class="r hide-m '+cls(x.ytd_pct)+'">'+sign(x.ytd_pct,1)+'</td><td class="r '+cls(x.y1_pct)+'">'+sign(x.y1_pct,1)+'</td><td class="r hide-m '+cls(x.y3_cagr)+'">'+sign(x.y3_cagr,1)+'</td><td class="r hide-m '+cls(x.y5_cagr)+'">'+sign(x.y5_cagr,1)+'</td><td class="r hide-m '+cls(x.price-x.high52)+'">'+sign(pct(x.price,x.high52),1)+'</td><td class="hide-m">'+spark(x.spark,110,30).replace('class="spark"','class="spark" style="height:30px;margin:0"')+'</td></tr>'}).join("")+'</tbody></table></div>'+src("yahoo_etfs","notowania na giełdzie macierzystej funduszu");
+}
+function pct(a,b){return a==null||!b?null:(a/b-1)*100}
+/* ---------- 8. kalkulatory ---------- */
+function money0(v){return nf(v,0)+" zł"}
+function calcCompound(){
+  var P=+$("cStart").value||0,M=+$("cMonthly").value||0,Y=Math.min(60,Math.max(1,Math.round(+$("cYears").value||1))),r=(+$("cRate").value||0)/100,tax=(+$("cTax").value||0)/100;
+  var mr=Math.pow(1+r,1/12)-1,v=P,inv=P,ser=[[0,P,P]];
+  for(var m=1;m<=Y*12;m++){v=v*(1+mr)+M;inv+=M;if(m%12===0)ser.push([m/12,v,inv])}
+  var gain=v-inv,net=v-Math.max(gain,0)*tax;
+  var c=function(l,val,sub){return'<div class="card"><div class="lab">'+l+'</div><div class="mid num" style="margin-top:6px">'+val+'</div>'+(sub?'<div class="small">'+sub+'</div>':"")+'</div>'};
+  $("cOut").innerHTML=c("Wpłacisz",money0(inv))+c("Wartość końcowa",money0(v),"przed podatkiem")+c("Zysk",money0(gain))+c("Po podatku",money0(net),tax?"19% od zysku":"bez podatku");
+  $("cChart").innerHTML=stackChart(ser,"rok");
+}
+function stackChart(ser,unit){
+  var W=640,H=220,L=60,R=10,T=10,B=24,n=ser.length,mx=Math.max.apply(0,ser.map(function(s){return s[1]}))||1;
+  var x=function(i){return L+i*(W-L-R)/(n-1||1)},y=function(v){return T+(H-T-B)*(1-v/mx)};
+  var o='<svg class="chart" viewBox="0 0 '+W+' '+H+'">';
+  for(var g=0;g<=4;g++){var q=mx*g/4;o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(q)+'" y2="'+y(q)+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(y(q)+4)+'" text-anchor="end">'+big(q)+'</text>'}
+  var pv="M"+ser.map(function(s,i){return x(i)+","+y(s[1])}).join("L"),pi="M"+ser.map(function(s,i){return x(i)+","+y(s[2])}).join("L");
+  o+='<path d="'+pv+'L'+x(n-1)+','+y(0)+'L'+L+','+y(0)+'Z" fill="var(--accent-soft)"/><path d="'+pv+'" fill="none" stroke="var(--accent)" stroke-width="2.4"/>';
+  o+='<path d="'+pi+'" fill="none" stroke="var(--coral)" stroke-width="2" stroke-dasharray="5 4"/>';
+  [0,Math.floor((n-1)/2),n-1].forEach(function(i){o+='<text x="'+x(i)+'" y="'+(H-6)+'" text-anchor="middle">'+esc(String(ser[i][0]))+(unit==="rok"?" r.":"")+'</text>'});
+  return'<div class="legend"><span><b style="background:var(--accent)"></b>wartość</span><span><b style="background:var(--coral)"></b>suma wpłat</span></div>'+o+'</svg>';
+}
+function spxMonthly(){var s=D.fear_returns&&D.fear_returns.spx_vix&&D.fear_returns.spx_vix.series;return s?s.map(function(r){return[r[0],r[1]]}):null}
+function calcPreset(){
+  var s=spxMonthly();if(!s||s.length<24){$("cPreset").textContent="";return}
+  if(s.length<120)return;var yrs=(new Date(s[s.length-1][0]+"-15")-new Date(s[0][0]+"-15"))/31557600000,cagr=(Math.pow(s[s.length-1][1]/s[0][1],1/yrs)-1)*100;
+  $("cPreset").innerHTML='Dla porównania: S&amp;P 500 od '+esc(s[0][0].slice(0,4))+' r. rósł średnio o <b>'+nf(cagr,1)+'% rocznie</b> (sama cena, bez dywidend i inflacji). <a href="#" id="usePreset">Użyj tej wartości</a>';
+  var u=$("usePreset");if(u)u.onclick=function(e){e.preventDefault();$("cRate").value=cagr.toFixed(1);calcCompound()};
+}
+function calcDca(){
+  var s=spxMonthly();
+  if(!s||s.length<120){$("dOut").innerHTML='<div class="card"><div class="empty">brak danych</div></div>';$("dChart").innerHTML="";return}
+  var sel=$("dFrom");if(!sel.options.length){var ys={};s.forEach(function(r){ys[r[0].slice(0,4)]=1});Object.keys(ys).slice(0,-1).forEach(function(y){var o=document.createElement("option");o.value=y;o.textContent=y;sel.appendChild(o)});sel.value=String(Math.max(+Object.keys(ys)[0],new Date().getFullYear()-10))}
+  var amt=+$("dAmt").value||0,from=sel.value,units=0,inv=0,ser=[];
+  s.forEach(function(r){if(r[0].slice(0,4)<from)return;units+=amt/r[1];inv+=amt;ser.push([r[0].slice(0,7),units*r[1],inv])});
+  if(!ser.length)return;
+  var last=ser[ser.length-1],c=function(l,v,sub){return'<div class="card"><div class="lab">'+l+'</div><div class="mid num" style="margin-top:6px">'+v+'</div>'+(sub?'<div class="small">'+sub+'</div>':"")+'</div>'};
+  $("dOut").innerHTML=c("Wpłacone","$"+nf(last[2],0),ser.length+" wpłat")+c("Wartość dziś","$"+nf(last[1],0))+c("Wynik",'<span class="'+cls(last[1]-last[2])+'">'+sign((last[1]/last[2]-1)*100,1)+'</span>');
+  $("dChart").innerHTML=stackChart(ser.filter(function(_,i){return i%3===0||i===ser.length-1}),"");
+  $("dSrc").innerHTML=src("hist_spx_vix","miesięczne zamknięcia ^GSPC");
+}
+function initCalc(){
+  ["cStart","cMonthly","cYears","cRate","cTax"].forEach(function(id){$(id).addEventListener("input",calcCompound)});
+  ["dAmt","dFrom"].forEach(function(id){$(id).addEventListener("input",calcDca)});
+  calcCompound();calcPreset();calcDca();
+}
+/* ---------- 5. karta dnia (SVG -> PNG) ---------- */
+function dayCardSvg(){
+  var m=D.macro,rows=[],F="Lato,Helvetica,Arial,sans-serif";
+  var add=function(l,v,c){if(v!=null)rows.push([l,v,c])};
+  if(m.spx)add("S&P 500",nf(m.spx.price,2),m.spx.change_pct);
+  var nq=(D.futures||[]).filter(function(x){return x.symbol==="NQ=F"&&x.price!=null})[0];if(nq)add("Nasdaq 100 (NQ)",nf(nq.price,2),nq.change_pct);
+  if(m.us10y)add("10Y USA",nf(m.us10y.value,2)+"%",null);
+  var btc=(D.instruments||[]).filter(function(x){return x.symbol==="BTC-USD"&&x.price!=null})[0];if(btc)add("Bitcoin","$"+nf(btc.price,0),btc.change_pct);
+  var gc=(D.instruments||[]).filter(function(x){return x.symbol==="GC=F"&&x.price!=null})[0];if(gc)add("Złoto","$"+nf(gc.price,0),gc.change_pct);
+  var pl=((D.poland||{}).fx||[]).filter(function(x){return x.symbol==="PLN=X"&&x.price!=null})[0];if(pl)add("USD/PLN",nf(pl.price,4),pl.change_pct);
+  var W=1080,H=1080,o='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" style="width:100%;height:auto;border-radius:16px;display:block">';
+  o+='<rect width="'+W+'" height="'+H+'" fill="#121017"/><rect width="'+W+'" height="12" fill="#ff4d5e"/>';
+  o+='<g transform="translate(70,70) scale(2.4)"><path d="M19 2.5l15.5 9v18L19 38.5l-15.5-9v-18z" fill="#2a1f33" stroke="#ff4d5e" stroke-width="3" stroke-linejoin="round"/><rect x="11.5" y="18.5" width="6" height="3.6" rx="1.6" fill="#ff4d5e"/><rect x="20.5" y="18.5" width="6" height="3.6" rx="1.6" fill="#ff4d5e"/></g>';
+  o+='<text x="190" y="118" font-family="'+F+'" font-size="38" font-weight="900" fill="#f3f0f8">GUSTAVO ACADEMY</text><text x="190" y="160" font-family="'+F+'" font-size="26" font-weight="700" fill="#b98cff">MONITOR RYNKOWY · '+esc(new Date(D.generated||Date.now()).toLocaleDateString("pl-PL",{timeZone:TZ,day:"2-digit",month:"2-digit",year:"numeric"}))+'</text>';
+  o+='<text x="70" y="262" font-family="'+F+'" font-size="30" font-weight="900" fill="#ff4d5e">01 / PODSUMOWANIE DNIA</text>';
+  rows.slice(0,6).forEach(function(r,i){var cx=70+(i%2)*480,cy=300+Math.floor(i/2)*150;
+    o+='<rect x="'+cx+'" y="'+cy+'" width="460" height="130" rx="18" fill="#1e1b26" stroke="#2f2a3b"/>';
+    o+='<text x="'+(cx+28)+'" y="'+(cy+44)+'" font-family="'+F+'" font-size="22" font-weight="700" fill="#a7a1b4">'+esc(r[0].toUpperCase())+'</text>';
+    o+='<text x="'+(cx+28)+'" y="'+(cy+100)+'" font-family="'+F+'" font-size="46" font-weight="900" fill="#b98cff">'+esc(r[1])+'</text>';
+    if(r[2]!=null)o+='<text x="'+(cx+432)+'" y="'+(cy+100)+'" text-anchor="end" font-family="'+F+'" font-size="28" font-weight="900" fill="'+(r[2]>=0?"#3ccf91":"#ff4d5e")+'">'+esc(sign(r[2]))+'</text>';
+  });
+  var fs=m.fg_stocks,fc=m.fg_crypto,yy=760;
+  o+='<rect x="70" y="'+yy+'" width="940" height="170" rx="18" fill="#231c33" stroke="#3b2f55"/>';
+  o+='<text x="100" y="'+(yy+50)+'" font-family="'+F+'" font-size="24" font-weight="900" fill="#b98cff">SENTYMENT</text>';
+  o+='<text x="100" y="'+(yy+110)+'" font-family="'+F+'" font-size="34" font-weight="700" fill="#f3f0f8">F&amp;G akcje: '+(fs?fs.value+" – "+esc(fs.label):"brak danych")+'</text>';
+  o+='<text x="100" y="'+(yy+150)+'" font-family="'+F+'" font-size="34" font-weight="700" fill="#f3f0f8">F&amp;G krypto: '+(fc?fc.value+" – "+esc(fc.label):"brak danych")+'</text>';
+  o+='<text x="70" y="1010" font-family="'+F+'" font-size="22" font-weight="700" fill="#77708a">Dane informacyjne, nie porada inwestycyjna. Stan: '+esc(dmhm(D.generated))+'</text>';
+  o+='<text x="1010" y="1010" text-anchor="end" font-family="'+F+'" font-size="22" font-weight="900" fill="#b98cff">'+esc(location.host)+'</text></svg>';
+  return o;
+}
+function renderDayCard(){$("dayCard").innerHTML=dayCardSvg()}
+function downloadCard(){
+  var svg=dayCardSvg().replace('style="width:100%;height:auto;border-radius:16px;display:block"','');
+  var img=new Image(),url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));
+  img.onload=function(){var c=document.createElement("canvas");c.width=1080;c.height=1080;c.getContext("2d").drawImage(img,0,0);URL.revokeObjectURL(url);
+    c.toBlob(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="monitor-rynkowy-"+new Date().toISOString().slice(0,10)+".png";document.body.appendChild(a);a.click();a.remove()},"image/png")};
+  img.src=url;
+}
+/* ---------- 2. animacje liczb ---------- */
+var REDUCED=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,PREVTXT={};
+function numEls(){return Array.prototype.filter.call(document.querySelectorAll(".big.num,.mid.num,.mi .v"),function(el){return !el.closest("#kalkulator")})}
+function countUp(){
+  if(REDUCED)return;
+  numEls().forEach(function(el){
+    var node=el.firstChild;if(!node||node.nodeType!==3)return;
+    var t=node.nodeValue,m=t.match(/\d(?:[\d\s\u00a0]*\d)?(,\d+)?/);if(!m)return;
+    var raw=m[0],dec=(m[1]||"").length-1,target=parseFloat(raw.replace(/[\s ]/g,"").replace(",","."));if(!isFinite(target)||target===0)return;
+    var t0=performance.now(),dur=700;
+    (function step(now){var k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);node.nodeValue=t.replace(raw,nf(target*e,Math.max(dec,0)));if(k<1)requestAnimationFrame(step);else node.nodeValue=t})(t0);
+  });
+}
+function snapshot(){var o={};numEls().forEach(function(el,i){o[(el.closest("[id]")||{}).id+"|"+i]=el.textContent});return o}
+function flashChanges(prev){
+  var cur=snapshot();Object.keys(cur).forEach(function(k,i){if(prev[k]!=null&&prev[k]!==cur[k]){var el=numEls()[i];if(!el)return;
+    var a=parseFloat(prev[k].replace(/[^\d,\-−]/g,"").replace("−","-").replace(",",".")),b=parseFloat(cur[k].replace(/[^\d,\-−]/g,"").replace("−","-").replace(",","."));
+    el.classList.remove("flash-up","flash-down");void el.offsetWidth;el.classList.add(b>=a?"flash-up":"flash-down")}});
+}
+
 /* ---------- zakładki ---------- */
 function showTab(){
   var t=(location.hash||"#przeglad").slice(1);if(!$(t)||!$(t).classList.contains("pane"))t="przeglad";
@@ -685,6 +899,9 @@ document.addEventListener("click",function(e){
   var c=e.target.closest("button[data-c]");if(c){calMode=c.dataset.c;renderCal();return}
   var sb=e.target.closest("button[data-sec]");if(sb){secMode=sb.dataset.sec;renderSectors();return}
   var se=e.target.closest("button[data-seas]");if(se){seasSym=se.dataset.seas;renderSeason()}
+  var bs=e.target.closest("button[data-bcs]");if(bs){bcSym=bs.dataset.bcs;renderBigChart();return}
+  var br=e.target.closest("button[data-bcr]");if(br){bcRange=br.dataset.bcr;renderBigChart();return}
+  if(e.target.closest("#dlCard")){downloadCard()}
 });
 /* motyw */
 var th=null;try{th=localStorage.getItem("theme")}catch(_){}
@@ -693,10 +910,16 @@ $("theme").onclick=function(){var n=document.documentElement.dataset.theme==="da
 
 showTab();
 $("macro").innerHTML=Array(7).join('<div class="mi"><div class="k">ładowanie…</div><div class="v"><span class="skel"></span></div></div>');
-fetch("data/data.json?t="+Math.floor(Date.now()/6e5),{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){
+var RENDER=[renderMacro,renderOverview,renderBigChart,renderInstr,renderSectors,renderMovers,renderMarkets,renderSessions,renderMakro,renderEarnings,renderInsiders,renderNews,renderMacroWeek,renderCal,renderSent,renderSentExtra,renderEtfs,renderDayCard,renderFooter];
+function renderAll(){RENDER.forEach(function(f){try{f()}catch(err){console.error(f.name,err)}})}
+function load(){return fetch("data/data.json?t="+Date.now(),{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+load().then(function(j){
   D=j;D.sources=D.sources||{};D.macro=D.macro||{};
-  [renderMacro,renderOverview,renderInstr,renderSectors,renderMovers,renderMarkets,renderSessions,renderMakro,renderEarnings,renderInsiders,renderNews,renderMacroWeek,renderCal,renderSent,renderSentExtra,renderFooter].forEach(function(f){try{f()}catch(err){console.error(f.name,err)}});
+  renderAll();try{initCalc()}catch(err){console.error("calc",err)}
+  countUp();
   setInterval(function(){try{renderSessions()}catch(_){}},60000);
+  /* co 5 minut sprawdź, czy są nowe dane; zmienione liczby błysną */
+  setInterval(function(){load().then(function(j){if(!j.generated||j.generated===D.generated)return;var prev=snapshot();D=j;D.sources=D.sources||{};D.macro=D.macro||{};renderAll();try{calcPreset();calcDca()}catch(_){};flashChanges(prev)}).catch(function(){})},300000);
 }).catch(function(err){
   $("gen").textContent="Nie udało się wczytać danych";
   $("macro").innerHTML='<div class="mi"><div class="k">Błąd</div><div class="v">brak danych</div></div>';

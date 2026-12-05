@@ -126,7 +126,9 @@ def yahoo_chart(symbol, rng="2y", interval="1d"):
     err = None
     for host in ("query1", "query2"):
         try:
-            j = get_json(f"https://{host}.finance.yahoo.com/v8/finance/chart/{s}?range={rng}&interval={interval}&includePrePost=false")
+            # przy range=max Yahoo samo zmienia interwał (np. 1mo -> 3mo), więc podajemy jawny okres
+            span = f"period1=0&period2={int(time.time())}" if rng == "max" else f"range={rng}"
+            j = get_json(f"https://{host}.finance.yahoo.com/v8/finance/chart/{s}?{span}&interval={interval}&includePrePost=false")
             r = j["chart"]["result"][0]
             ts = r.get("timestamp") or []
             q = r["indicators"]["quote"][0]
@@ -137,6 +139,12 @@ def yahoo_chart(symbol, rng="2y", interval="1d"):
                     for i, (t, c) in enumerate(zip(ts, closes)) if c is not None]
             if not rows:
                 raise RuntimeError("brak notowań")
+            if len(rows) > 24:  # kontrola interwału: lepiej "brak danych" niż błędne statystyki
+                gaps = sorted((b[0] - a[0]).days for a, b in zip(rows[:-1], rows[1:]))
+                med = gaps[len(gaps) // 2]
+                limit = {"1d": 5, "1wk": 10, "1mo": 45}.get(interval)
+                if limit and med > limit:
+                    raise RuntimeError(f"Yahoo {symbol}: zły interwał danych (mediana {med} dni)")
             return r["meta"], rows
         except Exception as e:
             err = e
@@ -899,7 +907,11 @@ def quote(sym, name=None, rng="1y"):
             "m1_pct": rnd(pct(price, back(30))), "ytd_pct": rnd(pct(price, ytd_base[-1])) if ytd_base else None,
             "high52": rnd(max((r[2] or r[1]) for r in yr), 4), "low52": rnd(min((r[3] or r[1]) for r in yr), 4),
             "spark": [[d.isoformat(), rnd(c, 4)] for d, c in weekly(rows)][-52:],
-            "currency": meta.get("currency"), "date": last_d.isoformat()}
+            "currency": meta.get("currency"), "date": last_d.isoformat(),
+            **({"y1_pct": rnd(pct(price, back(365)), 1),
+                "y3_cagr": rnd(((price / back(1095)) ** (1 / 3) - 1) * 100, 1) if back(1095) and rows[0][0] <= last_d - timedelta(days=1090) else None,
+                "y5_cagr": rnd(((price / back(1825)) ** (1 / 5) - 1) * 100, 1) if back(1825) and rows[0][0] <= last_d - timedelta(days=1820) else None}
+               if rng in ("5y", "10y", "max") else {})}
 
 
 def quotes(items, rng="1y"):
@@ -1200,6 +1212,91 @@ def macro_week():
     return events
 
 
+ETFS = [("SPY", "SPDR S&P 500 (USA)"), ("QQQ", "Invesco QQQ – Nasdaq 100 (USA)"), ("VT", "Vanguard Total World (USA)"),
+        ("VWCE.DE", "Vanguard FTSE All-World Acc (UCITS)"), ("IWDA.AS", "iShares Core MSCI World (UCITS)"),
+        ("CSPX.L", "iShares Core S&P 500 (UCITS)"), ("EIMI.L", "iShares Core MSCI EM IMI (UCITS)"),
+        ("CNDX.L", "iShares Nasdaq 100 (UCITS)"), ("IGLN.L", "iShares Physical Gold (UCITS)"),
+        ("TLT", "iShares 20+ Year Treasury (USA)")]
+
+
+def big_charts():
+    out = {}
+    for sym, name in (("^GSPC", "S&P 500"), ("NQ=F", "Nasdaq 100 – kontrakt NQ"), ("^NDX", "Nasdaq 100")):
+        try:
+            _, rows = yahoo_chart(sym, "5y", "1d")
+        except Exception as e:
+            print(f"  big chart {sym}: {e}", file=sys.stderr)
+            continue
+        last = rows[-1][0]
+        out[sym] = {"name": name,
+                    "d": [[d.isoformat(), rnd(c, 2)] for d, c, *_ in rows if d >= last - timedelta(days=370)],
+                    "w": [[d.isoformat(), rnd(c, 2)] for d, c in weekly(rows)]}
+    if not out:
+        raise RuntimeError("brak danych")
+    return out
+
+
+def site_url():
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    if "/" not in repo:
+        return None
+    owner, name = repo.split("/", 1)
+    return f"https://{owner.lower()}.github.io/" if name.lower() == f"{owner.lower()}.github.io" else f"https://{owner.lower()}.github.io/{name}/"
+
+
+def discord_post(d):
+    """Raz dziennie (pon–pt, po zamknięciu sesji USA) wysyła podsumowanie na Discord przez webhook.
+    Adres webhooka tylko z sekretu DISCORD_WEBHOOK_URL – nigdy nie trafia do data.json."""
+    hook = os.environ.get("DISCORD_WEBHOOK_URL")
+    if not hook:
+        return PREV.get("discord_last_post")
+    force = os.environ.get("DISCORD_FORCE") == "1"
+    now = datetime.now(timezone.utc)
+    if not force and (now.weekday() >= 5 or now.hour < 21):
+        return PREV.get("discord_last_post")
+    if not force and PREV.get("discord_last_post") == TODAY.isoformat():
+        return PREV.get("discord_last_post")
+    m = d["macro"]
+    fields = []
+
+    def f(name, val):
+        if val:
+            fields.append({"name": name, "value": val, "inline": True})
+    if m.get("spx"):
+        f("S&P 500", f"{plf(m['spx']['price'], 2)} ({plf(m['spx']['change_pct'], 2, True)}%)")
+    nq = next((x for x in d.get("futures") or [] if x.get("symbol") == "NQ=F" and x.get("price")), None)
+    if nq:
+        f("Nasdaq 100 (NQ)", f"{plf(nq['price'], 2)} ({plf(nq['change_pct'], 2, True)}%)")
+    if m.get("us10y"):
+        f("10Y USA", f"{plf(m['us10y']['value'], 2)}% ({plf(m['us10y']['change_bp'], 0, True)} pb)")
+    if m.get("fg_stocks"):
+        f("Fear & Greed akcje", f"{m['fg_stocks']['value']} – {m['fg_stocks']['label']}")
+    if m.get("fg_crypto"):
+        f("Fear & Greed krypto", f"{m['fg_crypto']['value']} – {m['fg_crypto']['label']}")
+    btc = next((x for x in d.get("instruments") or [] if x.get("symbol") == "BTC-USD" and x.get("price")), None)
+    if btc:
+        f("Bitcoin", f"${plf(btc['price'], 0)} ({plf(btc['change_pct'], 2, True)}%)")
+    fx = next((x for x in (d.get("poland") or {}).get("fx") or [] if x.get("symbol") == "PLN=X" and x.get("price")), None)
+    if fx:
+        f("USD/PLN", f"{plf(fx['price'], 4)} ({plf(fx['change_pct'], 2, True)}%)")
+    notes = (d.get("summary") or {}).get("notes") or []
+    url = site_url()
+    payload = {"username": "Monitor rynkowy", "embeds": [{
+        "title": f"Podsumowanie dnia – {TODAY.strftime('%d.%m.%Y')}",
+        "url": url, "color": 0xFF4D5E,
+        "description": "\n".join("• " + n for n in notes[:7]) or None,
+        "fields": fields,
+        "footer": {"text": "Dane informacyjne, nie porada inwestycyjna."},
+        "timestamp": iso()}]}
+    req = urllib.request.Request(hook, data=json.dumps(payload).encode("utf-8"),
+                                 headers={"Content-Type": "application/json", "User-Agent": "dashboard-rynkowy/1.0"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        if r.status >= 300:
+            raise RuntimeError(f"Discord HTTP {r.status}")
+    print("[ok]   discord: wysłano podsumowanie")
+    return TODAY.isoformat()
+
+
 # ----------------------------------------------------------------- podsumowanie
 def plf(v, n=1, plus=False):
     t = f"{v:+.{n}f}" if plus else f"{v:.{n}f}"
@@ -1350,7 +1447,14 @@ def main():
             if TODAY.isoformat() <= dd <= CAL_END.isoformat():
                 d["calendar"].append({"date": dd, "type": "macro", "title": e["title_pl"] or e["title_en"], "note": "wysoki wpływ (USA)"})
     d["calendar"] = sorted({(x["date"], x["title"]): x for x in d["calendar"]}.values(), key=lambda x: x["date"])
+    d["etfs"] = run("yahoo_etfs", "Yahoo Finance – ETF-y", "https://finance.yahoo.com/", lambda: quotes(ETFS, "5y"))
+    d["big_charts"] = run("yahoo_bigcharts", "Yahoo Finance – historia dzienna (5 lat)", "https://finance.yahoo.com/", big_charts)
     d["summary"] = summary(d)
+    try:
+        d["discord_last_post"] = discord_post(d)
+    except Exception as e:
+        print(f"[FAIL] discord: {e}", file=sys.stderr)
+        d["discord_last_post"] = PREV.get("discord_last_post")
     for prim, fbs in (("fred_fed", ["nyfed_effr"]), ("fred_dgs10", ["treasury_10y", "yahoo_tnx"]),
                       ("fred_cpi", ["bls_api_cpi", "dbnomics_cpi"]), ("ecb_eurusd", ["yahoo_eurusd"]),
                       ("sec_form4", ["openinsider"])):

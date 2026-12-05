@@ -16,6 +16,25 @@ Jeśli w kroku 3 pojawi się błąd uprawnień przy zapisie `data.json`: **Setti
 
 Opcjonalnie (zalecane przez SEC): **Settings → Secrets and variables → Actions → Variables → New repository variable**, nazwa `SEC_USER_AGENT`, wartość np. `Monitor rynkowy twoj@email.pl`. Bez tego skrypt używa ogólnego opisu i SEC może czasem odrzucać zapytania.
 
+## Automatyczny post na Discord (opcjonalnie)
+
+Po zamknięciu sesji USA (pon–pt, przebieg o 21:15 UTC) skrypt wysyła na kanał Discorda podsumowanie dnia z linkiem do strony.
+
+1. Discord: **Ustawienia kanału → Integracje → Webhooki → Nowy webhook** → nazwij go (np. „Monitor rynkowy”) → **Kopiuj adres URL webhooka**.
+2. GitHub: **Settings → Secrets and variables → Actions → New repository secret**, nazwa `DISCORD_WEBHOOK_URL`, wartość: skopiowany adres.
+3. Test: **Actions → „Aktualizacja danych i publikacja” → Run workflow**, w polu „Wyślij testowy post” wpisz `tak`.
+
+Adres webhooka jest sekretem GitHuba – nie trafia do kodu, `data.json` ani logów. Bez sekretu nic nie jest wysyłane.
+
+## Funkcje strony
+
+- Duży wykres S&P 500 / NQ / Nasdaq 100 (1M, 6M, 1R, 5L) z podglądem wartości po najechaniu.
+- Liczby animują się przy wczytaniu, a strona co 5 minut sprawdza nowe dane – zmienione wartości krótko „błyskają”.
+- **Karta dnia** (`#karta`): obrazek 1080×1080 do pobrania jako PNG i wrzucenia na Discord.
+- Zakładka **ETF** (USA i UCITS) ze zwrotami 1 rok, CAGR 3 i 5 lat.
+- **Kalkulator** procentu składanego (z podatkiem Belki) i DCA na prawdziwej historii S&P 500 – liczony w przeglądarce, nic nie jest zapisywane.
+- Na telefonie zakładki są na dole ekranu.
+
 ## Harmonogram
 
 - pon–pt, co godzinę 13:15–21:15 UTC (sesja USA; ok. 14:15–22:15 czasu polskiego zimą),

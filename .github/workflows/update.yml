@@ -10,6 +10,10 @@ on:
     branches: [main]
     paths-ignore: ["data/data.json", "README.md"]
   workflow_dispatch:
+    inputs:
+      discord_test:
+        description: "Wyślij testowy post na Discord (tak/nie)"
+        default: "nie"
 
 permissions:
   contents: write
@@ -32,6 +36,8 @@ jobs:
       - name: Pobierz dane
         env:
           SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_FORCE: ${{ github.event.inputs.discord_test == 'tak' && '1' || '0' }}
         run: python scripts/fetch_data.py
       - name: Zapisz data.json w repozytorium
         run: |
