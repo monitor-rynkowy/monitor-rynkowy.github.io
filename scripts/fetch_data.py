@@ -1447,7 +1447,7 @@ def main():
             if TODAY.isoformat() <= dd <= CAL_END.isoformat():
                 d["calendar"].append({"date": dd, "type": "macro", "title": e["title_pl"] or e["title_en"], "note": "wysoki wpływ (USA)"})
     d["calendar"] = sorted({(x["date"], x["title"]): x for x in d["calendar"]}.values(), key=lambda x: x["date"])
-    d["etfs"] = run("yahoo_etfs", "Yahoo Finance – ETF-y", "https://finance.yahoo.com/", lambda: quotes(ETFS, "5y"))
+    d["etfs"] = run("yahoo_etfs", "Yahoo Finance – ETF-y", "https://finance.yahoo.com/", lambda: quotes(ETFS, "10y"))
     d["big_charts"] = run("yahoo_bigcharts", "Yahoo Finance – historia dzienna (5 lat)", "https://finance.yahoo.com/", big_charts)
     d["summary"] = summary(d)
     try:
