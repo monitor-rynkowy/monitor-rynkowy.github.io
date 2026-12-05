@@ -318,7 +318,8 @@ def _cpi_from(points):
     v = points[-1]
     yoy = next((x for d, x in points if d == f"{int(v[0][:4])-1}{v[0][4:]}"), None)
     return {"index": v[1], "month": v[0] + "-01", "mom_pct": rnd(pct(v[1], points[-2][1])),
-            "yoy_pct": rnd(pct(v[1], yoy)) if yoy else None}
+            "yoy_pct": rnd(pct(v[1], yoy)) if yoy else None,
+            "yoy_note": None if yoy else "brak odczytu sprzed roku (BLS nie opublikował danych za ten miesiąc)"}
 
 
 def macro_cpi_bls():
@@ -345,7 +346,8 @@ def macro_cpi():
     v = s[-1]
     yoy = next((x for d, x in s if d == f"{int(v[0][:4])-1}{v[0][4:]}"), None)
     return {"index": v[1], "month": v[0], "mom_pct": rnd(pct(v[1], s[-2][1])),
-            "yoy_pct": rnd(pct(v[1], yoy)) if yoy else None}
+            "yoy_pct": rnd(pct(v[1], yoy)) if yoy else None,
+            "yoy_note": None if yoy else "brak odczytu sprzed roku (BLS nie opublikował danych za ten miesiąc)"}
 
 
 def macro_eurusd():
@@ -627,7 +629,7 @@ FEEDS = [
     ("Bloomberg", "https://feeds.bloomberg.com/markets/news.rss", "rynek"),
     ("Yahoo Finance", "https://feeds.finance.yahoo.com/rss/2.0/headline?s=%5EGSPC&region=US&lang=en-US", "rynek"),
     ("Fed", "https://www.federalreserve.gov/feeds/press_all.xml", "rynek"),
-    ("CoinDesk", "https://www.coindesk.com/arc/outboundfeeds/rss/", "krypto"),
+    ("Decrypt", "https://decrypt.co/feed", "krypto"),
     ("Cointelegraph", "https://cointelegraph.com/rss", "krypto"),
 ]
 
@@ -1305,15 +1307,15 @@ def main():
                         "https://finance.yahoo.com/calendar/earnings", earnings_all)
     with open(CAPEX, encoding="utf-8") as f:
         d["capex"] = json.load(f)
-    d["insiders"] = run("sec_form4", "SEC EDGAR (Form 4)", "https://www.sec.gov/edgar/search/", insiders) \
+    d["insiders"] = (run("sec_form4", "SEC EDGAR (Form 4)", "https://www.sec.gov/edgar/search/", insiders)
+                     if os.environ.get("SEC_USER_AGENT") else None) \
         or run("openinsider", "OpenInsider (Form 4, zapas)", "http://openinsider.com/", insiders_openinsider)
-    d["news"] = run("news", "RSS (CNBC, MarketWatch, Bloomberg, Yahoo, Fed, CoinDesk, Cointelegraph)", "", news_all)
+    d["news"] = run("news", "RSS (CNBC, MarketWatch, Bloomberg, Yahoo, Fed, Decrypt, Cointelegraph)", "", news_all)
 
     cal = []
     fo = run("fed_fomc", "Fed – kalendarz FOMC", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm", fomc)
     cal += fo or []
-    bl = run("bls_schedule", "BLS – harmonogram publikacji", "https://www.bls.gov/schedule/", bls_schedule)
-    cal += bl or []
+    # BLS blokuje pobieranie z serwerów GitHuba (403); terminy CPI/NFP z kalendarza makro (Forex Factory)
     for e in d["earnings"] or []:
         if e.get("next_date"):
             cal.append({"date": e["next_date"], "type": "earnings",
@@ -1349,6 +1351,13 @@ def main():
                 d["calendar"].append({"date": dd, "type": "macro", "title": e["title_pl"] or e["title_en"], "note": "wysoki wpływ (USA)"})
     d["calendar"] = sorted({(x["date"], x["title"]): x for x in d["calendar"]}.values(), key=lambda x: x["date"])
     d["summary"] = summary(d)
+    for prim, fbs in (("fred_fed", ["nyfed_effr"]), ("fred_dgs10", ["treasury_10y", "yahoo_tnx"]),
+                      ("fred_cpi", ["bls_api_cpi", "dbnomics_cpi"]), ("ecb_eurusd", ["yahoo_eurusd"]),
+                      ("sec_form4", ["openinsider"])):
+        p = SOURCES.get(prim)
+        ok_fb = next((f for f in fbs if (SOURCES.get(f) or {}).get("ok")), None)
+        if p and not p["ok"] and ok_fb:
+            p["replaced_by"] = ok_fb
     d["sources"] = SOURCES
     ok = sum(1 for s in SOURCES.values() if s["ok"])
     print(f"Źródła OK: {ok}/{len(SOURCES)}")

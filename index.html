@@ -384,7 +384,7 @@ function renderMacro(){
   o+=mi("Stopa Fed",m.fed?nf(m.fed.lower,2)+"–"+nf(m.fed.upper,2)+"%":NODATA,"",firstOk(["fred_fed","nyfed_effr"]));
   var yk=firstOk(["fred_dgs10","treasury_10y","yahoo_tnx"]);
   o+=mi("10Y USA",m.us10y?nf(m.us10y.value,2)+"%":NODATA,m.us10y?'<span class="d '+cls(m.us10y.change_bp)+'">'+sign(m.us10y.change_bp,0," pb")+'</span>':"",yk);
-  o+=mi("CPI r/r",m.cpi&&m.cpi.yoy_pct!=null?nf(m.cpi.yoy_pct,1)+"%":NODATA,m.cpi?'<span class="d mut">m/m '+sign(m.cpi.mom_pct,1)+'</span>':"",firstOk(["fred_cpi","bls_api_cpi","dbnomics_cpi"]));
+  o+=mi("CPI r/r",m.cpi&&m.cpi.yoy_pct!=null?nf(m.cpi.yoy_pct,1)+"%":(m.cpi&&m.cpi.yoy_note?'<span class="mut" title="'+esc(m.cpi.yoy_note)+'">n/d*</span>':NODATA),m.cpi?'<span class="d mut">m/m '+sign(m.cpi.mom_pct,1)+'</span>':"",firstOk(["fred_cpi","bls_api_cpi","dbnomics_cpi"]));
   var ek=firstOk(["ecb_eurusd","yahoo_eurusd"]);
   o+=mi("EUR/USD",m.eurusd?nf(m.eurusd.value,4):NODATA,m.eurusd?'<span class="d '+cls(m.eurusd.change_pct)+'">'+sign(m.eurusd.change_pct,2)+'</span>':"",ek);
   o+=mi("F&amp;G akcje",m.fg_stocks?m.fg_stocks.value:NODATA,m.fg_stocks?'<span class="d mut">'+esc(m.fg_stocks.label)+'</span>':"","cnn_fg");
@@ -511,7 +511,7 @@ function renderCal(){
   $("calF").innerHTML=Object.keys(CALT).map(function(k){return'<button type="button" data-c="'+k+'" class="'+(k===calMode?"on":"")+'">'+CALT[k]+'</button>'}).join("");
   var ev=(D.calendar||[]).filter(function(e){return calMode==="all"||e.type===calMode});
   $("cal").innerHTML=ev.length?ev.map(evLi).join(""):'<li class="mut">brak danych</li>';
-  $("calSrc").innerHTML=src("fed_fomc")+src("bls_schedule")+src("yahoo_earnings","daty wyników");
+  $("calSrc").innerHTML=src("fed_fomc")+src("ff_calendar","dane makro USA (2 tygodnie)")+src("yahoo_earnings","daty wyników");
 }
 
 /* ---------- sentyment ---------- */
@@ -546,9 +546,9 @@ function renderSent(){
 }
 
 function renderFooter(){
-  var names=[],seen={};Object.keys(D.sources).forEach(function(k){var s=D.sources[k];var n=s.name.replace(/ \(zapas\)/,"");if(!seen[n]){seen[n]=1;names.push(s.url?'<a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(n)+'</a>':esc(n))}});
+  var names=[],seen={};Object.keys(D.sources).forEach(function(k){var s=D.sources[k];if(!s.ok)return;var n=s.name.replace(/ \(zapas( 2)?\)/,"");if(!seen[n]){seen[n]=1;names.push(s.url?'<a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(n)+'</a>':esc(n))}});
   $("srcList").innerHTML="Źródła: "+names.join(", ")+", "+'zestawienie CAPEX z komunikatów spółek. <a href="data/data.json">Surowe dane (JSON)</a>.';
-  var ok=0,all=0;Object.keys(D.sources).forEach(function(k){all++;if(D.sources[k].ok)ok++});
+  var ok=0,all=0;Object.keys(D.sources).forEach(function(k){all++;if(D.sources[k].ok||D.sources[k].replaced_by)ok++});
   $("gen").innerHTML="Aktualizacja "+dmhm(D.generated)+" (czas polski) · źródła OK: "+ok+"/"+all;
 }
 
@@ -628,7 +628,7 @@ function renderMakro(){
     $("spread").innerHTML='<h3>Spread 10L − 2L</h3><div style="display:flex;align-items:baseline;gap:10px"><div class="big num">'+sign(sp,0," pb")+'</div><span class="chip acc">'+(sp==null?"–":sp<0?"krzywa odwrócona":"krzywa normalna")+'</span></div><div class="small">10L − 3M: '+sign(Y.spread_3m_10_bp,0," pb")+'. Odwrócona krzywa (wynik ujemny) historycznie poprzedzała recesje, ale z dużym i zmiennym opóźnieniem.</div><div class="lab mt">Ostatnie 12 miesięcy (pb)</div>'+lineChart(Y.spread_history,{title:"spread"})+src("treasury_curve");
   }
   var V=D.valuation,c2=function(l,v,sub){return'<div class="card"><div class="lab">'+l+'</div><div class="mid num" style="margin-top:6px">'+v+'</div>'+(sub?'<div class="small">'+sub+'</div>':"")+src("multpl")+'</div>'};
-  $("valuation").innerHTML=V?[c2("P/E S&amp;P 500",V.pe!=null?nf(V.pe,1):NODATA,"cena / zyski z 12 mies."),c2("Shiller CAPE",V.cape!=null?nf(V.cape,1):NODATA,"P/E z 10 lat, skorygowane o inflację"),c2("Stopa zysków",V.earnings_yield!=null?nf(V.earnings_yield,2)+"%":NODATA,"odwrotność P/E"),c2("Stopa dywidendy",V.div_yield!=null?nf(V.div_yield,2)+"%":NODATA,"S&amp;P 500, 12 mies.")].join(""):'<div class="card"><div class="empty">brak danych</div>'+src("multpl")+'</div>';
+  $("valuation").innerHTML=V?[c2("P/E S&amp;P 500",V.pe!=null?nf(V.pe,1):NODATA,"cena / zyski z 12 mies."),(V.cape!=null?c2("Shiller CAPE",nf(V.cape,1),"P/E z 10 lat, skorygowane o inflację"):c2("Premia za ryzyko akcji",V.earnings_yield!=null&&D.macro.us10y?sign(V.earnings_yield-D.macro.us10y.value,2," pp"):NODATA,"stopa zysków S&amp;P 500 minus rentowność 10Y")),c2("Stopa zysków",V.earnings_yield!=null?nf(V.earnings_yield,2)+"%":NODATA,"odwrotność P/E"),c2("Stopa dywidendy",V.div_yield!=null?nf(V.div_yield,2)+"%":NODATA,"S&amp;P 500, 12 mies.")].join(""):'<div class="card"><div class="empty">brak danych</div>'+src("multpl")+'</div>';
   var DD=D.drawdowns;
   $("dd").innerHTML=DD?'<table><thead><tr><th>Instrument</th><th class="r">Kurs</th><th class="r hide-m">Szczyt (miesiąc)</th><th class="r">Od szczytu</th></tr></thead><tbody>'+DD.map(function(x){return'<tr><td><b>'+esc(x.name)+'</b></td><td class="r">'+auto(x.price)+'</td><td class="r hide-m">'+auto(x.ath)+' <span class="small">('+esc(x.ath_month)+')</span></td><td class="r '+(x.dd_pct<-0.05?"down":"mut")+'"><b>'+sign(x.dd_pct,1)+'</b></td></tr>'}).join("")+'</tbody></table>'+src("drawdowns","szczyt liczony na najwyższej cenie miesięcznej"):'<div class="empty">brak danych</div>'+src("drawdowns");
   renderSeason();
