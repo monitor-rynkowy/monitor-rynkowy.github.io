@@ -22,10 +22,13 @@ import urllib.request
 import http.cookiejar
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone, date
+from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "data", "data.json")
 CAPEX = os.path.join(ROOT, "scripts", "capex_2026.json")
+TERMINY = os.path.join(ROOT, "scripts", "terminy_usa.json")
+NY = ZoneInfo("America/New_York")
 
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
@@ -1303,15 +1306,54 @@ def plf(v, n=1, plus=False):
     return t.replace(".", ",").replace("-", "−")
 
 
+def market_status(d):
+    """Czy sesja na Wall Street trwa (pon–pt 9:30–16:00 czasu NY) i z którego dnia są ostatnie notowania."""
+    ny = NOW.astimezone(NY)
+    last = (d["macro"].get("spx") or {}).get("date")
+    open_ = (ny.weekday() < 5 and (9, 30) <= (ny.hour, ny.minute) < (16, 0)
+             and last == ny.date().isoformat())
+    return {"open": open_, "last_session": last}
+
+
+DNI_MSC = ["poniedziałkowej", "wtorkowej", "środowej", "czwartkowej", "piątkowej", "sobotniej", "niedzielnej"]
+
+
+def key_events(d):
+    """Najbliższe CPI, NFP i FOMC z godziną (UTC), niezależnie od zakresu kalendarza."""
+    with open(TERMINY, encoding="utf-8") as f:
+        t = json.load(f)
+    out = []
+    for typ, title, dates, hh, mm in (("cpi", "CPI (inflacja USA)", t["cpi"], 8, 30),
+                                      ("jobs", "NFP (rynek pracy USA)", t["nfp"], 8, 30),
+                                      ("fed", "Decyzja FOMC", [e["date"] for e in fomc_dates(d)], 14, 0)):
+        for ds in sorted(dates):
+            at = datetime.combine(date.fromisoformat(ds), datetime.min.time()).replace(hour=hh, minute=mm, tzinfo=NY)
+            if at.astimezone(timezone.utc) > NOW - timedelta(hours=2):
+                out.append({"type": typ, "title": title, "date": ds, "at": at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")})
+                break
+    return sorted(out, key=lambda x: x["at"])
+
+
+def fomc_dates(d):
+    return [e for e in (d.get("calendar") or []) if e.get("type") == "fed"] or (fomc() or [])
+
+
 def summary(d):
     m = d["macro"]
     tiles, notes = [], []
+    st = d.get("market_status") or {}
+    if st.get("open") or not st.get("last_session"):
+        when = "w ciągu dnia"
+    else:
+        wd = date.fromisoformat(st["last_session"]).weekday()
+        when = f"na {DNI_MSC[wd]} sesji ({date.fromisoformat(st['last_session']).strftime('%d.%m')})"
     spx = m.get("spx")
     if spx:
         tiles.append({"label": "S&P 500", "value": spx["price"], "change_pct": spx["change_pct"], "fmt": "num"})
         c = spx["change_pct"]
         if c is not None and abs(c) >= 1:
-            notes.append(f"S&P 500 {'rośnie' if c > 0 else 'spada'} o {plf(abs(c),1)}% w ciągu dnia.")
+            verb = ("rośnie" if c > 0 else "spada") if st.get("open") else ("wzrósł" if c > 0 else "spadł")
+            notes.append(f"S&P 500 {verb} o {plf(abs(c),1)}% {when}.")
     y = m.get("us10y")
     if y:
         tiles.append({"label": "10Y USA", "value": y["value"], "change_bp": y["change_bp"], "fmt": "pct"})
@@ -1338,7 +1380,7 @@ def summary(d):
             notes.append(f"VIX na poziomie {plf(vix['value'],1)} – niska zmienność.")
     for x in d.get("instruments") or []:
         if x["kind"] == "akcje" and x.get("change_pct") is not None and abs(x["change_pct"]) >= 3:
-            notes.append(f"{x['name']}: {plf(x['change_pct'],1,True)}% w ciągu dnia.")
+            notes.append(f"{x['name']}: {plf(x['change_pct'],1,True)}% {when}.")
     yc = d.get("yield_curve") or {}
     if yc.get("spread_2_10_bp") is not None and yc["spread_2_10_bp"] < 0:
         notes.append(f"Krzywa rentowności odwrócona: 10L − 2L = {plf(yc['spread_2_10_bp'],0)} pb.")
@@ -1449,6 +1491,8 @@ def main():
     d["calendar"] = sorted({(x["date"], x["title"]): x for x in d["calendar"]}.values(), key=lambda x: x["date"])
     d["etfs"] = run("yahoo_etfs", "Yahoo Finance – ETF-y", "https://finance.yahoo.com/", lambda: quotes(ETFS, "10y"))
     d["big_charts"] = run("yahoo_bigcharts", "Yahoo Finance – historia dzienna (5 lat)", "https://finance.yahoo.com/", big_charts)
+    d["market_status"] = market_status(d)
+    d["key_events"] = run("key_events", "BLS (terminy CPI i NFP) + Fed (FOMC)", "https://www.bls.gov/schedule/news_release/cpi.htm", lambda: key_events(d))
     d["summary"] = summary(d)
     try:
         d["discord_last_post"] = discord_post(d)

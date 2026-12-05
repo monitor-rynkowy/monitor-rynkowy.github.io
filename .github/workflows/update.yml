@@ -15,10 +15,9 @@ on:
         description: "Wyślij testowy post na Discord (tak/nie)"
         default: "nie"
 
+# Domyślnie tylko odczyt; każde zadanie dostaje wyłącznie potrzebne uprawnienia
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 concurrency:
   group: pages
@@ -28,6 +27,8 @@ jobs:
   fetch:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -53,6 +54,10 @@ jobs:
     needs: fetch
     if: always()
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

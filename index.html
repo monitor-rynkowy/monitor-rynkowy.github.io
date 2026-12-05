@@ -57,6 +57,17 @@ h1{font-size:16px;margin:0;font-weight:900;letter-spacing:.01em;text-transform:u
 .btn:hover{border-color:var(--accent)}
 .macro{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .macro::-webkit-scrollbar{display:none}
+@media (min-width:641px){.macro{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}.mi{min-width:0}}
+@media (min-width:1200px){.macro{grid-template-columns:repeat(10,minmax(0,1fr))}.mi .d{display:block;margin-left:0}}
+@media (max-width:640px){.macro{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}}
+.cdown{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12.5px;color:var(--muted);padding:0 0 10px}
+.cdown b{color:var(--text);font-weight:700}
+.cdown .soon b{color:var(--coral)}
+.cdown .ck{font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;font-weight:700;color:var(--muted)}
+.mstat{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--card2);color:var(--muted);margin:0 0 10px}
+.mstat:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.mstat.open{color:var(--up)}
+.mstat.open:before{background:var(--up)}
 .mi{flex:none;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:6px 11px;min-width:118px}
 .mi .k{font-size:10.5px;color:var(--muted);white-space:nowrap;text-transform:uppercase;letter-spacing:.03em;font-weight:700}
 .mi .v{font-size:16px;font-weight:900;white-space:nowrap;color:var(--accent)}
@@ -184,7 +195,11 @@ h3 .ico{width:26px;height:26px;margin-right:8px}h3 .ico svg{width:14px;height:14
   .card{padding:14px}
   .g3,.g2{grid-template-columns:1fr}
   .g5{grid-template-columns:1fr 1fr}
-  .hsub{display:none}
+  .hrow{flex-wrap:wrap}
+  .hrow>div:nth-child(2){flex:1 1 0;min-width:0}
+  .hrow .sp{display:none}
+  .cdown .mut{display:none}
+  .hsub{order:9;flex-basis:100%;text-align:left;font-size:11.5px;margin-top:-4px}
   main{padding-top:16px}
   .hide-m{display:none}
   td,th{padding:8px 6px}
@@ -203,6 +218,7 @@ h3 .ico{width:26px;height:26px;margin-right:8px}h3 .ico svg{width:14px;height:14
       <button class="btn" id="theme" type="button" aria-label="Przełącz motyw jasny/ciemny">◐ <span class="lbl">Motyw</span></button>
     </div>
     <div class="macro" id="macro" aria-label="Pasek makro"></div>
+    <div class="cdown" id="cdown" aria-label="Odliczanie do najważniejszych publikacji" hidden></div>
     <nav class="tabs" id="tabs">
       <a href="#przeglad" data-t="przeglad">Przegląd</a>
       <a href="#ceny" data-t="ceny">Ceny</a>
@@ -226,7 +242,7 @@ h3 .ico{width:26px;height:26px;margin-right:8px}h3 .ico svg{width:14px;height:14
     <div class="card pad-l" style="margin-bottom:14px"><div class="bc-head"><div><div class="filters" id="bcSym" style="margin:0 0 6px"></div><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><div class="big num" id="bcPrice">–</div><span class="chip" id="bcChg"></span><span class="small" id="bcLab"></span></div></div><div class="rng" id="bcRng"></div></div><div style="position:relative;margin-top:10px" id="bcWrap"><div id="bc"></div><div class="tip" id="bcTip"></div></div><div id="bcSrc"></div></div>
     <div class="grid g5" id="tiles"></div>
     <div class="grid g2 mt">
-      <div class="card pad-l tint"><h3>Kluczowe wnioski – co dziś ważne</h3><ul class="notes" id="notes"></ul><div class="src">Zdania generowane prostymi regułami ze skryptu (progi zmian, poziomy wskaźników, najbliższe wydarzenia).</div></div>
+      <div class="card pad-l tint"><h3>Kluczowe wnioski – co dziś ważne</h3><div class="mstat" id="mstat" hidden></div><ul class="notes" id="notes"></ul><div class="src">Zdania generowane prostymi regułami ze skryptu (progi zmian, poziomy wskaźników, najbliższe wydarzenia).</div></div>
       <div class="card pad-l"><h3><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>Najbliższe wydarzenia</h3><ul class="tl" id="nextEvents"></ul></div>
     </div>
     <div class="grid g2 mt">
@@ -238,7 +254,7 @@ h3 .ico{width:26px;height:26px;margin-right:8px}h3 .ico svg{width:14px;height:14
 
   <section class="pane" id="ceny">
     <div class="kicker"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span>02 / Ceny</div><h2>Ceny rynkowe</h2>
-    <p class="lead">Lista obserwowanych instrumentów. Wykres: zamknięcia tygodniowe z 12 miesięcy. RSI(14) liczony na świecach tygodniowych.</p>
+    <p class="lead">Lista popularnych instrumentów, nie portfel. Wykres: zamknięcia tygodniowe z 12 miesięcy. RSI(14) liczony na świecach tygodniowych.</p>
     <div class="grid g3" id="instr"></div>
     <div class="grid g2 mt"><div class="card" id="gsr"></div></div>
     <div class="mt2"><h2 style="font-size:22px">Sektory S&amp;P 500</h2><p class="lead">ETF-y sektorowe SPDR. Kolor = kierunek zmiany, intensywność = jej wielkość.</p>
@@ -369,7 +385,7 @@ h3 .ico{width:26px;height:26px;margin-right:8px}h3 .ico svg{width:14px;height:14
 
 <footer>
   <div class="wrap">
-    <p><b style="color:var(--coral)">Dane informacyjne, nie porada inwestycyjna.</b> Ceny mogą być opóźnione. Strona nie zbiera żadnych danych, nie używa cookies ani trackerów.</p>
+    <p><b style="color:var(--coral)">Dane informacyjne, nie porada inwestycyjna.</b> Ceny mogą być opóźnione. Lista instrumentów to popularne spółki i aktywa, nie czyjś portfel. Strona nie zbiera żadnych danych, nie używa cookies ani trackerów.</p>
     <details><summary style="cursor:pointer;font-weight:700;color:var(--muted);margin-bottom:6px">Źródła danych</summary><p id="srcList">Źródła: …</p></details>
     <div class="fbrand"><span>By Gustavo / Monitor rynkowy</span><span>Information. Adaptation. Execution.</span></div>
   </div>
@@ -380,6 +396,7 @@ h3 .ico{width:26px;height:26px;margin-right:8px}h3 .ico svg{width:14px;height:14
 "use strict";
 var D=null, TZ="Europe/Warsaw";
 var $=function(id){return document.getElementById(id)};
+var safeUrl=function(u){u=String(u==null?"":u).trim();return /^https?:\/\//i.test(u)?esc(u):"#"};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 var nf=function(v,d){return v==null||isNaN(v)?"–":Number(v).toLocaleString("pl-PL",{minimumFractionDigits:d,maximumFractionDigits:d})};
 var auto=function(v){if(v==null)return"–";var a=Math.abs(v);return nf(v,a>=1000?0:a>=100?2:a>=1?2:4)};
@@ -397,7 +414,7 @@ function inDays(n){return n===0?"dziś":n===1?"jutro":n<0?(-n)+" dni temu":"za "
 function src(key,extra){
   var s=D&&D.sources&&D.sources[key];
   if(!s)return'<div class="src">'+(extra?esc(extra):"")+'</div>';
-  if(s.ok)return'<div class="src">Źródło: '+(s.url?'<a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.name)+'</a>':esc(s.name))+' · zaktualizowano '+hm(s.updated)+(extra?" · "+esc(extra):"")+'</div>';
+  if(s.ok)return'<div class="src">Źródło: '+(s.url?'<a href="'+safeUrl(s.url)+'" target="_blank" rel="noopener">'+esc(s.name)+'</a>':esc(s.name))+' · zaktualizowano '+hm(s.updated)+(extra?" · "+esc(extra):"")+'</div>';
   return'<div class="src bad">'+esc(s.name)+': brak danych · ostatnia udana aktualizacja: '+dmhm(s.last_ok)+'</div>';
 }
 function firstOk(keys){for(var i=0;i<keys.length;i++){var s=D.sources[keys[i]];if(s&&s.ok)return keys[i]}return keys[0]}
@@ -463,7 +480,7 @@ function renderMacro(){
   o+=mi("Stopa Fed",m.fed?nf(m.fed.lower,2)+"–"+nf(m.fed.upper,2)+"%":NODATA,"",firstOk(["fred_fed","nyfed_effr"]));
   var yk=firstOk(["fred_dgs10","treasury_10y","yahoo_tnx"]);
   o+=mi("10Y USA",m.us10y?nf(m.us10y.value,2)+"%":NODATA,m.us10y?'<span class="d '+cls(m.us10y.change_bp)+'">'+sign(m.us10y.change_bp,0," pb")+'</span>':"",yk);
-  o+=mi("CPI r/r",m.cpi&&m.cpi.yoy_pct!=null?nf(m.cpi.yoy_pct,1)+"%":(m.cpi&&m.cpi.yoy_note?'<span class="mut" title="'+esc(m.cpi.yoy_note)+'">n/d*</span>':NODATA),m.cpi?'<span class="d mut">m/m '+sign(m.cpi.mom_pct,1)+'</span>':"",firstOk(["fred_cpi","bls_api_cpi","dbnomics_cpi"]));
+  o+=mi("CPI m/m",m.cpi&&m.cpi.mom_pct!=null?sign(m.cpi.mom_pct,1):NODATA,m.cpi&&m.cpi.yoy_pct!=null?'<span class="d mut">r/r '+nf(m.cpi.yoy_pct,1)+'%</span>':"",firstOk(["fred_cpi","bls_api_cpi","dbnomics_cpi"]));
   var ek=firstOk(["ecb_eurusd","yahoo_eurusd"]);
   o+=mi("EUR/USD",m.eurusd?nf(m.eurusd.value,4):NODATA,m.eurusd?'<span class="d '+cls(m.eurusd.change_pct)+'">'+sign(m.eurusd.change_pct,2)+'</span>':"",ek);
   o+=mi("F&amp;G akcje",m.fg_stocks?m.fg_stocks.value:NODATA,m.fg_stocks?'<span class="d mut">'+esc(m.fg_stocks.label)+'</span>':"","cnn_fg");
@@ -476,7 +493,33 @@ function renderMacro(){
   o+=mi("NQ (fut.)",nq&&nq.price!=null?nf(nq.price,2):NODATA,nq&&nq.price!=null?'<span class="d '+cls(nq.change_pct)+'">'+sign(nq.change_pct)+'</span>':"","yahoo_futures");
   o+=mi("S&amp;P 500",m.spx?nf(m.spx.price,2):NODATA,m.spx?'<span class="d '+cls(m.spx.change_pct)+'">'+sign(m.spx.change_pct)+'</span>':"","yahoo_spx");
   $("macro").innerHTML=o;
+  renderStatus();renderCountdown();
 }
+/* status sesji USA liczony w przeglądarce (dane mogą być z poprzedniej sesji) */
+function nyParts(t){var p={};new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(t).forEach(function(x){p[x.type]=x.value});return p}
+function renderStatus(){
+  var el=$("mstat"),last=D.macro&&D.macro.spx&&D.macro.spx.date;if(!el||!last)return;
+  var p=nyParts(new Date()),hm=(+p.hour%24)*60+(+p.minute),today=p.year+"-"+p.month+"-"+p.day;
+  var open=["Sat","Sun"].indexOf(p.weekday)<0&&hm>=570&&hm<960&&last===today;
+  el.className="mstat"+(open?" open":"");
+  el.textContent=open?"Sesja USA trwa · dane na żywo (z opóźnieniem)":"Rynek USA zamknięty · dane z sesji "+new Date(last+"T12:00:00Z").toLocaleDateString("pl-PL",{timeZone:TZ,weekday:"short",day:"numeric",month:"short"});
+  el.hidden=false;
+}
+/* odliczanie do CPI, NFP i FOMC */
+function renderCountdown(){
+  var el=$("cdown"),ev=(D&&D.key_events)||[];if(!el)return;
+  var now=Date.now(),items=ev.filter(function(e){return Date.parse(e.at)>now-2*3600e3});
+  if(!items.length){el.hidden=true;return}
+  el.innerHTML='<span class="ck">Odliczanie</span>'+items.map(function(e){
+    var ms=Date.parse(e.at)-now,txt;
+    if(ms<=0)txt="trwa / właśnie opublikowano";
+    else if(ms<48*3600e3){var h=Math.floor(ms/3600e3),m=Math.floor(ms%3600e3/6e4);txt="za "+h+" h "+m+" min"}
+    else txt=inDays(daysTo(e.date));
+    var t=new Date(e.at).toLocaleString("pl-PL",{timeZone:TZ,weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+    return'<span class="'+(ms<48*3600e3?"soon":"")+'" title="'+esc(t)+' (czas polski)">'+esc(e.title.replace(" (inflacja USA)","").replace(" (rynek pracy USA)",""))+' <b>'+txt+'</b> <span class="mut">· '+esc(t)+'</span></span>'}).join("");
+  el.hidden=false;
+}
+setInterval(function(){if(D){try{renderCountdown();renderStatus()}catch(_){}}},30000);
 
 /* ---------- przegląd ---------- */
 function renderOverview(){
@@ -550,7 +593,7 @@ function renderEarnings(){
   });
   o+='</svg><div class="small" style="margin-top:4px">mld USD · kreska = przedział prognozy</div>';
   o+='<div class="tscroll mt"><table><thead><tr><th>Spółka</th><th>Prognoza</th><th class="hide-m">Zakres definicji</th><th>Źródło</th></tr></thead><tbody>'+
-  cx.items.map(function(it){return'<tr><td><b>'+esc(it.company)+'</b></td><td>'+esc(it.label)+' mld</td><td class="hide-m small">'+esc(it.basis)+'</td><td class="small"><a href="'+esc(it.url)+'" target="_blank" rel="noopener">'+esc(it.source)+'</a><br>'+dshort(it.stated)+'</td></tr>'}).join("")+'</tbody></table></div>';
+  cx.items.map(function(it){return'<tr><td><b>'+esc(it.company)+'</b></td><td>'+esc(it.label)+' mld</td><td class="hide-m small">'+esc(it.basis)+'</td><td class="small"><a href="'+safeUrl(it.url)+'" target="_blank" rel="noopener">'+esc(it.source)+'</a><br>'+dshort(it.stated)+'</td></tr>'}).join("")+'</tbody></table></div>';
   o+='<div class="src">Zestawienie ręczne na '+dshort(cx.as_of)+' (scripts/capex_2026.json).</div>';
   $("capex").innerHTML=o;
 }
@@ -566,7 +609,7 @@ function renderInsiders(){
     return'<div class="card pad-l"><div class="ihead"><div class="tick">'+esc(sym)+'</div><div><span class="chip up">kupno: '+x.open_market_buys+'</span> <span class="chip down">sprzedaż: '+x.open_market_sells+'</span></div></div>'+
     '<div class="small" style="margin:6px 0 10px">Łączna wartość sprzedaży rynkowej (90 dni): <b class="num">$'+big(x.sell_value)+'</b>'+(x.buy_value?' · zakupów: <b class="num">$'+big(x.buy_value)+'</b>':"")+'</div>'+
     (rows.length?'<div class="tscroll"><table><thead><tr><th>Data</th><th>Osoba</th><th>Typ</th><th class="r">Akcje</th><th class="r">Wartość</th></tr></thead><tbody>'+rows.slice(0,15).map(function(r){
-      return'<tr><td>'+esc(r.date)+'</td><td><a href="'+esc(r.url)+'" target="_blank" rel="noopener">'+esc(r.insider)+'</a>'+(r.role?'<div class="small">'+esc(r.role)+'</div>':"")+'</td><td><span class="'+(r.code==="P"?"up":r.code==="S"?"down":"mut")+'">'+esc(r.type)+'</span>'+(r.plan_10b5_1?'<div class="small">plan 10b5-1</div>':"")+'</td><td class="r">'+nf(r.shares,0)+'</td><td class="r">'+(r.value?"$"+big(r.value):"–")+'</td></tr>'}).join("")+'</tbody></table></div>':'<div class="empty">Brak transakcji tego typu w ostatnich 90 dniach.</div>')+
+      return'<tr><td>'+esc(r.date)+'</td><td><a href="'+safeUrl(r.url)+'" target="_blank" rel="noopener">'+esc(r.insider)+'</a>'+(r.role?'<div class="small">'+esc(r.role)+'</div>':"")+'</td><td><span class="'+(r.code==="P"?"up":r.code==="S"?"down":"mut")+'">'+esc(r.type)+'</span>'+(r.plan_10b5_1?'<div class="small">plan 10b5-1</div>':"")+'</td><td class="r">'+nf(r.shares,0)+'</td><td class="r">'+(r.value?"$"+big(r.value):"–")+'</td></tr>'}).join("")+'</tbody></table></div>':'<div class="empty">Brak transakcji tego typu w ostatnich 90 dniach.</div>')+
     src(firstOk(["sec_form4","openinsider"]),"transakcji/formularzy: "+x.filings)+'</div>';
   }).join("")+'</div>';
 }
@@ -575,7 +618,7 @@ function renderInsiders(){
 function newsList(arr){
   if(!arr||!arr.length)return'<li class="empty">brak danych</li>';
   return arr.map(function(n){var t=n.title_pl||n.title_en;
-    return'<li><a class="t" href="'+esc(n.url)+'" target="_blank" rel="noopener">'+esc(t)+'</a>'+(n.translated?"":' <span class="chip">EN</span>')+'<div class="m">'+esc(n.source)+(n.date?" · "+dmhm(n.date):"")+(n.translated?' · <span title="'+esc(n.title_en)+'">tłum. maszynowe</span>':"")+'</div></li>'}).join("");
+    return'<li><a class="t" href="'+safeUrl(n.url)+'" target="_blank" rel="noopener">'+esc(t)+'</a>'+(n.translated?"":' <span class="chip">EN</span>')+'<div class="m">'+esc(n.source)+(n.date?" · "+dmhm(n.date):"")+(n.translated?' · <span title="'+esc(n.title_en)+'">tłum. maszynowe</span>':"")+'</div></li>'}).join("");
 }
 function renderNews(){
   var N=D.news;
@@ -625,7 +668,7 @@ function renderSent(){
 }
 
 function renderFooter(){
-  var names=[],seen={};Object.keys(D.sources).forEach(function(k){var s=D.sources[k];if(!s.ok)return;var n=s.name.replace(/ \(zapas( 2)?\)/,"");if(!seen[n]){seen[n]=1;names.push(s.url?'<a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(n)+'</a>':esc(n))}});
+  var names=[],seen={};Object.keys(D.sources).forEach(function(k){var s=D.sources[k];if(!s.ok)return;var n=s.name.replace(/ \(zapas( 2)?\)/,"");if(!seen[n]){seen[n]=1;names.push(s.url?'<a href="'+safeUrl(s.url)+'" target="_blank" rel="noopener">'+esc(n)+'</a>':esc(n))}});
   $("srcList").innerHTML="Źródła: "+names.join(", ")+", "+'zestawienie CAPEX z komunikatów spółek. <a href="data/data.json">Surowe dane (JSON)</a>.';
   var ok=0,all=0;Object.keys(D.sources).forEach(function(k){all++;if(D.sources[k].ok||D.sources[k].replaced_by)ok++});
   $("gen").innerHTML="Aktualizacja "+dmhm(D.generated)+" (czas polski) · źródła OK: "+ok+"/"+all;
