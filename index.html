@@ -12,7 +12,15 @@
 <meta property="og:locale" content="pl_PL">
 <meta property="og:image" content="og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 42'%3E%3Cpath d='M19 2.5l15.5 9v18L19 38.5l-15.5-9v-18z' fill='%232a1f33' stroke='%23ff4d5e' stroke-width='3'/%3E%3Crect x='11.5' y='18.5' width='6' height='3.6' rx='1.6' fill='%23ff4d5e'/%3E%3Crect x='20.5' y='18.5' width='6' height='3.6' rx='1.6' fill='%23ff4d5e'/%3E%3C/svg%3E">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Monitor rynkowy">
+<meta name="application-name" content="Monitor rynkowy">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lato@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lato@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lato@5/900.css">
@@ -164,8 +172,8 @@ h3 .ico{width:26px;height:26px;margin-right:8px}h3 .ico svg{width:14px;height:14
 .daycard{max-width:560px;margin:0 auto}
 @media (prefers-reduced-motion:reduce){.flash-up,.flash-down,section.pane.on{animation:none}}
 @media (max-width:640px){
-  header.top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
-  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));margin:0}
+  header.top{position:relative;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg);padding-top:env(safe-area-inset-top)}
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.25);padding:8px 10px calc(8px + env(safe-area-inset-bottom));margin:0;transform:translateZ(0);-webkit-transform:translateZ(0);overscroll-behavior-x:contain}
   nav.tabs a{padding:8px 13px;font-size:13px}
   body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   .hrow .btn .lbl{display:none}
@@ -872,7 +880,7 @@ var REDUCED=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").ma
 function numEls(){return Array.prototype.filter.call(document.querySelectorAll(".big.num,.mid.num,.mi .v"),function(el){return !el.closest("#kalkulator")})}
 function countUp(){
   if(REDUCED)return;
-  numEls().forEach(function(el){
+  numEls().filter(function(el){return el.offsetParent!==null}).forEach(function(el){
     var node=el.firstChild;if(!node||node.nodeType!==3)return;
     var t=node.nodeValue,m=t.match(/\d(?:[\d\s\u00a0]*\d)?(,\d+)?/);if(!m)return;
     var raw=m[0],dec=(m[1]||"").length-1,target=parseFloat(raw.replace(/[\s ]/g,"").replace(",","."));if(!isFinite(target)||target===0)return;
@@ -891,8 +899,13 @@ function flashChanges(prev){
 function showTab(){
   var t=(location.hash||"#przeglad").slice(1);if(!$(t)||!$(t).classList.contains("pane"))t="przeglad";
   document.querySelectorAll("section.pane").forEach(function(s){s.classList.toggle("on",s.id===t)});
-  document.querySelectorAll("#tabs a").forEach(function(a){a.classList.toggle("on",a.dataset.t===t)});
+  document.querySelectorAll("#tabs a").forEach(function(a){var on=a.dataset.t===t;a.classList.toggle("on",on);if(on){var n=$("tabs");n.scrollTo({left:a.offsetLeft-(n.clientWidth-a.offsetWidth)/2,behavior:"smooth"})}});
 }
+/* telefon: pasek zakładek przenoszony bezpośrednio do <body>, żeby był zawsze przyklejony do dołu ekranu
+   (fixed wewnątrz sticky nagłówka znikał na iOS przy przewijaniu) */
+(function(){var nav=$("tabs"),home=nav.parentNode,mq=window.matchMedia("(max-width:640px)");
+  function place(){if(mq.matches){if(nav.parentNode!==document.body)document.body.appendChild(nav)}else if(nav.parentNode!==home)home.appendChild(nav)}
+  place();if(mq.addEventListener)mq.addEventListener("change",place);else if(mq.addListener)mq.addListener(place)})();
 window.addEventListener("hashchange",function(){showTab();window.scrollTo(0,0)});
 document.addEventListener("click",function(e){
   var b=e.target.closest("button[data-m]");if(b){insMode=b.dataset.m;renderInsiders();return}
@@ -911,15 +924,20 @@ $("theme").onclick=function(){var n=document.documentElement.dataset.theme==="da
 showTab();
 $("macro").innerHTML=Array(7).join('<div class="mi"><div class="k">ładowanie…</div><div class="v"><span class="skel"></span></div></div>');
 var RENDER=[renderMacro,renderOverview,renderBigChart,renderInstr,renderSectors,renderMovers,renderMarkets,renderSessions,renderMakro,renderEarnings,renderInsiders,renderNews,renderMacroWeek,renderCal,renderSent,renderSentExtra,renderEtfs,renderDayCard,renderFooter];
-function renderAll(){RENDER.forEach(function(f){try{f()}catch(err){console.error(f.name,err)}})}
+function renderAll(done){
+  /* rysuje sekcje porcjami (max ~25 ms naraz), żeby telefon nie przycinał; najpierw aktywna zakładka */
+  var cur=(location.hash||"#przeglad").slice(1),first={przeglad:[renderOverview,renderBigChart,renderInstr],ceny:[renderInstr],rynki:[renderMarkets,renderSectors,renderMovers,renderSessions],makro:[renderMakro,renderMacroWeek],wyniki:[renderEarnings],insiderzy:[renderInsiders],newsy:[renderNews],kalendarz:[renderCal,renderMacroWeek],sentyment:[renderSent,renderSentExtra],etf:[renderEtfs],karta:[renderDayCard]}[cur]||[];
+  var q=[renderMacro].concat(first,RENDER.filter(function(f){return f!==renderMacro&&first.indexOf(f)<0}));
+  (function chunk(){var t=performance.now();while(q.length&&performance.now()-t<25){var f=q.shift();try{f()}catch(err){console.error(f.name,err)}}
+    if(q.length)setTimeout(chunk,0);else if(done)done()})();
+}
 function load(){return fetch("data/data.json?t="+Date.now(),{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
 load().then(function(j){
   D=j;D.sources=D.sources||{};D.macro=D.macro||{};
-  renderAll();try{initCalc()}catch(err){console.error("calc",err)}
-  countUp();
+  renderAll(function(){try{initCalc()}catch(err){console.error("calc",err)}countUp()});
   setInterval(function(){try{renderSessions()}catch(_){}},60000);
   /* co 5 minut sprawdź, czy są nowe dane; zmienione liczby błysną */
-  setInterval(function(){load().then(function(j){if(!j.generated||j.generated===D.generated)return;var prev=snapshot();D=j;D.sources=D.sources||{};D.macro=D.macro||{};renderAll();try{calcPreset();calcDca()}catch(_){};flashChanges(prev)}).catch(function(){})},300000);
+  setInterval(function(){load().then(function(j){if(!j.generated||j.generated===D.generated)return;var prev=snapshot();D=j;D.sources=D.sources||{};D.macro=D.macro||{};renderAll(function(){try{calcPreset();calcDca()}catch(_){};flashChanges(prev)})}).catch(function(){})},300000);
 }).catch(function(err){
   $("gen").textContent="Nie udało się wczytać danych";
   $("macro").innerHTML='<div class="mi"><div class="k">Błąd</div><div class="v">brak danych</div></div>';

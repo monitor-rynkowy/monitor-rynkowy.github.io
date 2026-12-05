@@ -65,7 +65,7 @@ jobs:
       - name: Przygotuj stronę
         run: |
           mkdir -p _site/data
-          cp index.html og.png _site/
+          cp -r index.html og.png manifest.webmanifest icons _site/
           cp data/data.json _site/data/
           # Discord wymaga pełnego adresu obrazka podglądu
           sed -i "s#content=\"og.png\"#content=\"${{ steps.pages.outputs.base_url }}/og.png\"#" _site/index.html
