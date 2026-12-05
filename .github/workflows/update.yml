@@ -56,6 +56,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read   # deploy-pages musi odczytać artefakt z tego przebiegu
       pages: write
       id-token: write
     environment:
