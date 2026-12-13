@@ -1,0 +1,11 @@
+{
+  "title": "Prognozowany CAPEX na 2026 r. (mld USD)",
+  "as_of": "2026-12-05",
+  "note": "Wartości z komunikatów i konferencji wynikowych po III kw. 2026. Spółki liczą CAPEX różnie (np. z leasingiem finansowym lub bez), więc porównanie jest orientacyjne. Słupek = środek przedziału. Aktualizowane ręcznie po każdym sezonie wyników.",
+  "items": [
+    {"company": "Amazon", "low": 220, "high": 220, "label": "ok. 220", "basis": "CAPEX gotówkowy, bez leasingu finansowego", "stated": "2026-10-29", "source": "Amazon, wyniki III kw. 2026", "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000038/amzn-20260930xex991.htm"},
+    {"company": "Alphabet", "low": 195, "high": 205, "label": "195–205", "basis": "zakupy rzeczowych aktywów trwałych", "stated": "2026-10-28", "source": "Alphabet, wyniki III kw. 2026", "url": "https://abc.xyz/files/doc_financials/2026/q3/2026q3-alphabet-earnings-release.pdf"},
+    {"company": "Microsoft", "low": 170, "high": 170, "label": "ok. 170", "basis": "rok kalendarzowy 2026, z leasingiem finansowym", "stated": "2026-10-28", "source": "Microsoft, konferencja FY27 Q1", "url": "https://www.microsoft.com/en-us/investor/events/fy-2027/earnings-fy-2027-q1"},
+    {"company": "Meta", "low": 135, "high": 145, "label": "135–145", "basis": "z płatnościami leasingu finansowego", "stated": "2026-10-21", "source": "Meta, wyniki III kw. 2026", "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066700/meta-09302026xexhibit991.htm"}
+  ]
+}
